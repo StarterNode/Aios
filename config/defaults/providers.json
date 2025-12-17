@@ -1,0 +1,33 @@
+{
+  "active": null,
+  "providers": {
+    "anthropic": {
+      "name": "Anthropic (Claude)",
+      "apiUrl": "https://api.anthropic.com",
+      "apiKey": null,
+      "model": "claude-sonnet-4-20250514",
+      "enabled": false
+    },
+    "openai": {
+      "name": "OpenAI (GPT)",
+      "apiUrl": "https://api.openai.com/v1",
+      "apiKey": null,
+      "model": "gpt-4o",
+      "enabled": false
+    },
+    "vast": {
+      "name": "Vast.ai / Self-hosted",
+      "apiUrl": null,
+      "apiKey": null,
+      "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+      "enabled": false
+    },
+    "custom": {
+      "name": "Custom OpenAI-Compatible",
+      "apiUrl": null,
+      "apiKey": null,
+      "model": null,
+      "enabled": false
+    }
+  }
+}

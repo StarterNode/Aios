@@ -6,7 +6,7 @@
   <title>AIOS</title>
   <link rel="stylesheet" href="/desktop/tokens.css">
   <link rel="stylesheet" href="/desktop/splash.css">
-  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="icon" type="image/png" href="/assets/aios_symbol.png">
 </head>
 <body>
   <!-- Draggable titlebar area -->
@@ -32,19 +32,30 @@
     </button>
   </div>
 
-  <div class="splash">
-    <!-- Spinning Logo -->
+  <!-- Phase 1: StarterNode Block (Company) -->
+  <div class="splash-phase phase-starternode" id="phase1">
     <div class="logo-wrapper">
+      <img src="/assets/logo.png" alt="StarterNode" class="company-logo">
+    </div>
+  </div>
+
+  <!-- Phase 2: AIOS Boot -->
+  <div class="splash-phase phase-aios" id="phase2">
+    <!-- StarterNode block in spinning circle -->
+    <div class="aios-logo-wrapper">
       <div class="logo-ring"></div>
       <div class="logo-ring-inner"></div>
-      <img src="/assets/StarterNode Logo.png" alt="StarterNode" class="logo-img">
+      <img src="/assets/logo.png" alt="StarterNode" class="company-symbol">
     </div>
 
-    <!-- AIOS Brand -->
+    <!-- Peacock + AIOS text (always together) -->
     <div class="brand">
-      <h1 class="aios-text">AIOS</h1>
+      <div class="brand-row">
+        <img src="/assets/aios_symbol.png" alt="" class="brand-symbol">
+        <h1 class="aios-text">AIOS</h1>
+      </div>
       <p class="tagline">Agentic Operating System</p>
-      <span class="version">v1.0</span>
+      <span class="version">v1.5.0</span>
     </div>
 
     <!-- Loading Dots -->
@@ -54,5 +65,40 @@
       <div class="loading-dot"></div>
     </div>
   </div>
+
+  <script>
+    // Dramatic boot sequence
+    document.addEventListener('DOMContentLoaded', () => {
+      const phase1 = document.getElementById('phase1');
+      const phase2 = document.getElementById('phase2');
+
+      // Phase 1: StarterNode block appears (1.5s)
+      setTimeout(() => {
+        phase1.classList.add('fade-out');
+      }, 1500);
+
+      // Phase 2: AIOS peacock appears (after StarterNode fades)
+      setTimeout(() => {
+        phase1.style.display = 'none';
+        phase2.classList.add('active');
+      }, 2000);
+
+      // Continue to auth after loading
+      setTimeout(() => {
+        // Check if we have a session
+        if (window.aios && window.aios.auth) {
+          window.aios.auth.checkSession().then(hasSession => {
+            if (hasSession) {
+              window.location.href = '/lock';
+            } else {
+              window.location.href = '/auth';
+            }
+          });
+        } else {
+          window.location.href = '/auth';
+        }
+      }, 4500);
+    });
+  </script>
 </body>
 </html>

@@ -93,7 +93,7 @@ APTEOF
 
 apt-get update
 
-# Install essentials (minimal)
+# Install essentials (with dev tools for Claude Code)
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     linux-image-generic \
     systemd \
@@ -104,12 +104,26 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     sudo \
     ca-certificates \
     curl \
+    wget \
     xorg \
     xinit \
     openbox \
     chromium-browser \
     pulseaudio \
-    alsa-utils
+    alsa-utils \
+    # Dev tools for Claude Code access
+    openssh-server \
+    git \
+    tmux \
+    nano \
+    vim \
+    htop \
+    # Python (for various tools)
+    python3 \
+    python3-pip
+
+# Enable SSH
+systemctl enable ssh
 
 # Install Node.js 20.x
 curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
@@ -135,12 +149,23 @@ if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
 fi
 BASHEOF
 
-# Openbox autostart
+# Openbox autostart (legacy fallback - systemd preferred)
 mkdir -p /home/aios/.config/openbox
 cat > /home/aios/.config/openbox/autostart << 'OBEOF'
-# Start AIOS
-/aios/config/init.sh &
+# Start AIOS (fallback if systemd services not running)
+if ! systemctl is-active --quiet aios-kernel; then
+    /aios/config/init.sh &
+fi
 OBEOF
+
+# Set up tmux to start on boot (for AI terminal access)
+cat >> /home/aios/.bash_profile << 'TMUXEOF'
+
+# Ensure tmux session exists for AI access
+if [ -z "$TMUX" ] && command -v tmux &> /dev/null; then
+    tmux has-session -t aios 2>/dev/null || tmux new-session -d -s aios
+fi
+TMUXEOF
 
 chown -R aios:aios /home/aios
 
@@ -176,6 +201,21 @@ mkdir -p "$BUILD_DIR/rootfs/aios/runtime/browser-profile"
 mkdir -p "$BUILD_DIR/rootfs/aios/data/users"
 mkdir -p "$BUILD_DIR/rootfs/aios/data/brahman"
 mkdir -p "$BUILD_DIR/rootfs/aios/data/pocketbase"
+mkdir -p "$BUILD_DIR/rootfs/aios/config"
+
+# Copy default configs
+cp "$SCRIPT_DIR/config/defaults/providers.json" "$BUILD_DIR/rootfs/aios/config/providers.json"
+
+# Copy and install systemd services
+log "Installing systemd services..."
+cp "$SCRIPT_DIR/config/systemd/"*.service "$BUILD_DIR/rootfs/etc/systemd/system/"
+chroot "$BUILD_DIR/rootfs" /bin/bash << 'SYSTEMDEOF'
+systemctl enable aios-pocketbase
+systemctl enable aios-kernel
+systemctl enable aios-tmux
+# Chromium service enabled after graphical target is ready
+systemctl enable aios-chromium
+SYSTEMDEOF
 
 # Download PocketBase
 log "Downloading PocketBase..."

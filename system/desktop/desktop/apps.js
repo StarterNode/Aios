@@ -1,75 +1,9 @@
 /**
  * AIOS Desktop - App Management
- * Handles app launching, rendering, and app grid
+ * Handles launching programs: Files, Terminal, Settings
  */
 
 const DesktopApps = {
-  /**
-   * Render the app grid
-   */
-  renderGrid() {
-    const grid = document.getElementById('appGrid');
-    if (!grid) return;
-
-    grid.innerHTML = '';
-    const userApps = DesktopState.getUserApps();
-
-    userApps.forEach(appId => {
-      const app = DesktopState.APPS[appId];
-      if (app) {
-        grid.appendChild(this.createAppCard(app));
-      }
-    });
-
-    // Add "Add App" card
-    grid.appendChild(this.createAddAppCard());
-
-    // Initialize Lucide icons
-    this.refreshIcons();
-  },
-
-  /**
-   * Create an app card element
-   */
-  createAppCard(app) {
-    const card = document.createElement('div');
-    card.className = 'app-card';
-    card.onclick = () => this.launch(app.id);
-
-    const iconContent = app.iconImage
-      ? `<img src="${app.iconImage}" alt="${app.name}" class="app-icon-img">`
-      : `<i data-lucide="${app.icon}" class="sn-icon"></i>`;
-
-    card.innerHTML = `
-      <div class="app-icon" style="background: ${app.iconBg}">
-        ${iconContent}
-      </div>
-      <div class="app-name">${app.name}</div>
-      <div class="app-description">${app.description}</div>
-    `;
-
-    return card;
-  },
-
-  /**
-   * Create the "Add App" card
-   */
-  createAddAppCard() {
-    const card = document.createElement('div');
-    card.className = 'app-card add-app';
-    card.onclick = () => this.showAppStore();
-
-    card.innerHTML = `
-      <div class="app-icon">
-        <i data-lucide="plus" class="sn-icon"></i>
-      </div>
-      <div class="app-name">Add App</div>
-      <div class="app-description">Get more apps</div>
-    `;
-
-    return card;
-  },
-
   /**
    * Launch an app by ID
    */
@@ -89,6 +23,12 @@ const DesktopApps = {
     // Other native apps
     if (app.native && app.launchApi) {
       await this.launchNativeApp(app);
+      return;
+    }
+
+    // Settings - full page redirect (not windowed)
+    if (appId === 'settings') {
+      window.location.href = '/settings';
       return;
     }
 
@@ -170,13 +110,6 @@ const DesktopApps = {
     }
     DesktopDock.render();
     history.pushState({}, 'AIOS', '/desktop');
-  },
-
-  /**
-   * Show app store placeholder
-   */
-  showAppStore() {
-    alert('App Store coming soon!\n\nFuture apps:\n- CRM\n- Store\n- Social\n- Analytics');
   },
 
   /**

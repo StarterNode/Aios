@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/desktop/tokens.css">
   <link rel="stylesheet" href="/desktop/desktop.css">
   <link rel="stylesheet" href="/desktop/apps/apps.css">
-  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="icon" type="image/png" href="/assets/aios_symbol.png">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 </head>
@@ -18,17 +18,13 @@
     <!-- AOS Title Bar (Electron only) -->
     <div class="aos-titlebar" id="aosTitlebar">
       <div class="titlebar-left">
-        <img src="/assets/logo.png" alt="AOS" class="titlebar-logo">
-        <span class="titlebar-brand">Agentic OS</span>
+        <img src="/assets/aios_symbol.png" alt="AIOS" class="titlebar-logo">
+        <span class="titlebar-brand">AIOS</span>
       </div>
       <div class="titlebar-center">
         <span class="titlebar-clock" id="titlebarClock">--:--</span>
       </div>
       <div class="titlebar-right">
-        <div class="titlebar-status">
-          <i data-lucide="wifi" class="sn-icon sn-icon--sm"></i>
-          <i data-lucide="battery-full" class="sn-icon sn-icon--sm"></i>
-        </div>
         <button class="titlebar-btn power-btn" id="powerBtn" title="Power">
           <i data-lucide="power" class="sn-icon sn-icon--sm"></i>
         </button>
@@ -50,11 +46,6 @@
             <i data-lucide="power" class="sn-icon sn-icon--sm"></i>
             <span>Shut Down</span>
           </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item dropdown-item--warning" id="powerRecoveryBtn">
-            <i data-lucide="wrench" class="sn-icon sn-icon--sm"></i>
-            <span>Recovery Mode</span>
-          </button>
         </div>
         <div class="titlebar-controls">
           <button class="titlebar-btn" id="btnMinimize" title="Minimize">
@@ -70,62 +61,9 @@
       </div>
     </div>
 
-    <!-- Header -->
-    <header class="desktop-header">
-      <h1 class="welcome">Welcome back, <span id="userName">User</span></h1>
-      <div class="user-menu">
-        <button class="avatar-btn" id="userMenuBtn">
-          <span class="avatar" id="userAvatar">U</span>
-        </button>
-        <!-- User Dropdown Menu -->
-        <div class="user-dropdown" id="userDropdown">
-          <div class="dropdown-header">
-            <span class="dropdown-name" id="dropdownName">User</span>
-            <span class="dropdown-email" id="dropdownEmail">user@email.com</span>
-          </div>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" id="settingsBtn">
-            <i data-lucide="settings" class="sn-icon sn-icon--sm"></i>
-            <span>Settings</span>
-          </button>
-          <button class="dropdown-item" id="accountBtn">
-            <i data-lucide="user" class="sn-icon sn-icon--sm"></i>
-            <span>Account</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" id="lockBtn">
-            <i data-lucide="lock" class="sn-icon sn-icon--sm"></i>
-            <span>Lock</span>
-          </button>
-          <button class="dropdown-item dropdown-item--danger" id="logoutBtn">
-            <i data-lucide="log-out" class="sn-icon sn-icon--sm"></i>
-            <span>Log Out</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="desktop-main">
-      <!-- App Grid -->
-      <section class="section">
-        <h2 class="section-title">Your Apps</h2>
-        <div class="app-grid" id="appGrid">
-          <!-- Apps populated by JS -->
-        </div>
-      </section>
-
-      <!-- Recent Activity -->
-      <section class="section">
-        <h2 class="section-title">Recent</h2>
-        <div class="activity-list" id="activityList">
-          <div class="empty-state">
-            <i data-lucide="inbox" class="sn-icon sn-icon--2xl sn-icon--muted"></i>
-            <p>No recent activity</p>
-            <p class="hint">Start using an app to see activity here</p>
-          </div>
-        </div>
-      </section>
+    <!-- Main Content - Clean Desktop Workspace -->
+    <main class="desktop-main" id="desktopWorkspace">
+      <!-- Windows appear here -->
     </main>
 
     <!-- Browser Toolbar (shown when browser is open) -->
@@ -171,14 +109,13 @@
   <script src="/desktop/desktop/windows.js"></script>
   <script src="/desktop/desktop/apps.js"></script>
   <script src="/desktop/desktop/dock.js"></script>
-  <script src="/desktop/desktop/header.js"></script>
   <script src="/desktop/desktop/titlebar.js"></script>
   <script src="/desktop/desktop/browser.js"></script>
-  <script src="/desktop/desktop/activity.js"></script>
   <script src="/desktop/desktop/power.js"></script>
   <script src="/desktop/desktop/index.js"></script>
-  <!-- App Modules -->
+  <!-- App Modules (render directly, NO IFRAMES) -->
   <script src="/desktop/apps/files.js"></script>
+  <script src="/desktop/apps/terminal.js"></script>
   <script>
     // Initialize Lucide icons
     document.addEventListener('DOMContentLoaded', function() {

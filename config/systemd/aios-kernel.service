@@ -1,0 +1,29 @@
+[Unit]
+Description=AIOS Node.js Kernel
+Documentation=https://starternode.com
+After=aios-pocketbase.service network.target
+Requires=aios-pocketbase.service
+
+[Service]
+Type=simple
+User=aios
+Group=aios
+WorkingDirectory=/aios
+ExecStart=/usr/bin/node /aios/kernel/index.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/aios/runtime/logs/kernel.log
+StandardError=append:/aios/runtime/logs/kernel.log
+
+# Environment
+Environment="NODE_ENV=production"
+Environment="AIOS_ROOT=/aios"
+Environment="PORT=8080"
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/aios
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,6 @@
 /**
  * AIOS Desktop - Main Entry Point
- * Initializes all desktop modules
+ * Clean OS desktop with dock at bottom
  */
 
 const Desktop = {
@@ -16,16 +16,12 @@ const Desktop = {
     // Initialize window manager
     WindowManager.init();
 
-    // Render UI components
-    DesktopHeader.render();
-    DesktopApps.renderGrid();
+    // Render dock with 3 programs: Files, Terminal, Settings
     DesktopDock.render();
-    DesktopActivity.render();
 
     // Setup interactions
     DesktopBrowser.setup();
     DesktopTitlebar.setup();
-    DesktopHeader.setupMenu();
     DesktopPower.init();
 
     // Handle browser back/forward

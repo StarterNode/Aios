@@ -125,82 +125,7 @@ body {
   color: white;
 }
 
-/* Header */
-.desktop-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-6) var(--space-6) var(--space-4);
-  flex-shrink: 0;
-}
-
-.welcome {
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: -0.5px;
-}
-
-.welcome span {
-  background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.avatar-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 18px;
-  font-weight: 600;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
-}
-
-.avatar-btn:hover .avatar {
-  transform: scale(1.05);
-  box-shadow: var(--shadow-md);
-}
-
-/* User Dropdown Menu */
-.user-menu {
-  position: relative;
-}
-
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 240px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  z-index: 500;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-8px);
-  transition: all 0.2s ease;
-}
-
-.user-dropdown.active {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
+/* Dropdown styling - used by power menu */
 .dropdown-header {
   padding: var(--space-4);
   display: flex;
@@ -212,11 +137,6 @@ body {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.dropdown-email {
-  font-size: 13px;
-  color: var(--text-secondary);
 }
 
 .dropdown-divider {
@@ -260,187 +180,15 @@ body {
   background: rgba(239, 68, 68, 0.1);
 }
 
-/* Main Content */
+/* Main Content - Desktop Workspace */
 .desktop-main {
   flex: 1;
-  overflow-y: auto;
-  padding: 0 var(--space-6);
-  padding-bottom: calc(var(--dock-height) + var(--space-8));
-}
-
-.section {
-  margin-bottom: var(--space-8);
-}
-
-.section-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-4);
-}
-
-/* App Grid */
-.app-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-4);
-}
-
-.app-card {
-  background: var(--bg-elevated);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6) var(--space-5);
-  text-align: center;
-  cursor: pointer;
-  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border-default);
-}
-
-.app-card:hover {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow: var(--shadow-lg), var(--shadow-glow);
-  border-color: var(--primary-600);
-}
-
-.app-card:active {
-  transform: translateY(-2px) scale(0.98);
-}
-
-.app-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto var(--space-4);
-  border-radius: var(--radius-xl);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  box-shadow: var(--shadow-md), 0 0 20px rgba(68, 13, 195, 0.3);
-}
-
-.app-icon .sn-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.app-icon-img {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-  border-radius: var(--radius-lg);
-}
-
-.app-name {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-1);
-  letter-spacing: -0.2px;
-}
-
-.app-description {
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-/* Add App Card */
-.app-card.add-app {
-  background: transparent;
-  border: 2px dashed var(--border-default);
-  box-shadow: none;
-}
-
-.app-card.add-app:hover {
-  border-color: var(--primary-600);
-  background: rgba(68, 13, 195, 0.04);
-}
-
-.app-card.add-app .app-icon {
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.app-card.add-app:hover .app-icon {
-  color: var(--primary-600);
-}
-
-/* Activity List */
-.activity-list {
-  background: var(--bg-base);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
+  /* Desktop background - can be customized */
+  background: linear-gradient(180deg, #0a0a12 0%, #12121e 50%, #0d0d18 100%);
 }
 
-.activity-item {
-  display: flex;
-  align-items: center;
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.activity-item:last-child {
-  border-bottom: none;
-}
-
-.activity-item:hover {
-  background: var(--bg-elevated);
-}
-
-.activity-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  margin-right: var(--space-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.activity-details {
-  flex: 1;
-}
-
-.activity-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.activity-time {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.empty-state {
-  padding: var(--space-8);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.empty-state .sn-icon {
-  margin-bottom: var(--space-2);
-  color: var(--text-muted);
-}
-
-.empty-state p {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.empty-state .hint {
-  font-size: 12px;
-  color: var(--text-muted);
-}
 
 /* App Window */
 .app-window {

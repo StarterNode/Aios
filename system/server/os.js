@@ -26,6 +26,11 @@ const authService = require('./services/auth');
 const filesService = require('./services/files');
 const terminalService = require('./services/terminal');
 
+// Brahman - AI foundation layer
+const brahman = require('../brahman');
+const brahmanTools = require('../brahman/tools');
+const brahmanProviders = require('../brahman/providers');
+
 const app = express();
 const server = http.createServer(app);
 
@@ -358,6 +363,203 @@ wss.on('connection', async (ws, req) => {
     ws.close(1011, 'Failed to create terminal');
   }
 });
+
+// ============================================
+// BRAHMAN API (AI Foundation Layer)
+// ============================================
+
+// Get Brahman status
+app.get('/api/brahman/status', async (req, res) => {
+  try {
+    const status = brahman.getStatus();
+    const providerHealth = await brahmanProviders.checkAllProviders();
+    res.json({ ...status, providerHealth });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get available tools
+app.get('/api/brahman/tools', (req, res) => {
+  res.json(brahman.getAvailableTools());
+});
+
+// Execute tool
+app.post('/api/brahman/tools/execute', async (req, res) => {
+  const { tool, params, userHome } = req.body;
+
+  if (!tool) {
+    return res.status(400).json({ error: 'Tool name required' });
+  }
+
+  try {
+    let result;
+
+    // Route to appropriate tool
+    switch (tool) {
+      // File tools
+      case 'list_files':
+        result = await brahmanTools.files.listFiles(params.path, userHome);
+        break;
+      case 'read_file':
+        result = await brahmanTools.files.readFile(params.path, userHome);
+        break;
+      case 'write_file':
+        result = await brahmanTools.files.writeFile(params.path, params.content, userHome);
+        break;
+      case 'delete_file':
+        result = await brahmanTools.files.deleteFile(params.path, userHome);
+        break;
+      case 'file_info':
+        result = await brahmanTools.files.fileInfo(params.path, userHome);
+        break;
+
+      // Terminal tools
+      case 'terminal_read':
+        result = await brahmanTools.terminal.terminalBridge.getOutput(params.lines || 50);
+        break;
+      case 'terminal_send':
+        result = await brahmanTools.terminal.terminalBridge.sendInput(params.text, params.pressEnter !== false);
+        break;
+      case 'terminal_key':
+        result = await brahmanTools.terminal.terminalBridge.sendKey(params.key);
+        break;
+      case 'exec':
+        result = await brahmanTools.terminal.execCommand(params.command, params.options);
+        break;
+
+      // System tools
+      case 'system_info':
+        result = await brahmanTools.system.getSystemInfo();
+        break;
+      case 'network_status':
+        result = await brahmanTools.system.getNetworkStatus();
+        break;
+      case 'service_status':
+        result = await brahmanTools.system.getServiceStatus();
+        break;
+      case 'wifi_scan':
+        result = await brahmanTools.system.scanWifi();
+        break;
+      case 'wifi_connect':
+        result = await brahmanTools.system.connectWifi(params.ssid, params.password);
+        break;
+
+      // Browser tools
+      case 'browser_status':
+        result = await brahmanTools.browser.getStatus();
+        break;
+      case 'browser_targets':
+        result = await brahmanTools.browser.getTargets();
+        break;
+      case 'browser_navigate':
+        result = await brahmanTools.browser.navigate(params.url);
+        break;
+
+      default:
+        return res.status(400).json({ error: `Unknown tool: ${tool}` });
+    }
+
+    res.json({ success: true, result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ============================================
+// SETTINGS API (Provider Configuration)
+// ============================================
+
+// Get all providers
+app.get('/api/settings/providers', (req, res) => {
+  const config = brahman.loadProvidersConfig();
+  // Don't send API keys to client - mask them
+  const masked = {
+    active: config.active,
+    providers: {}
+  };
+
+  for (const [id, p] of Object.entries(config.providers)) {
+    masked.providers[id] = {
+      ...p,
+      apiKey: p.apiKey ? '••••••••' + (p.apiKey.slice(-4) || '') : null
+    };
+  }
+
+  res.json(masked);
+});
+
+// Update/create provider (fully dynamic - no hardcoded providers)
+app.post('/api/settings/providers/:providerId', (req, res) => {
+  const { providerId } = req.params;
+  const { name, apiUrl, apiKey, model, enabled } = req.body;
+
+  try {
+    const updates = {};
+    if (name !== undefined) updates.name = name;
+    if (apiUrl !== undefined) updates.apiUrl = apiUrl;
+    if (apiKey !== undefined) updates.apiKey = apiKey;
+    if (model !== undefined) updates.model = model;
+    if (enabled !== undefined) updates.enabled = enabled;
+
+    const result = brahman.updateProvider(providerId, updates);
+    res.json({ success: true, provider: {
+      ...result,
+      apiKey: result.apiKey ? '••••••••' + (result.apiKey.slice(-4) || '') : null
+    }});
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Delete provider
+app.delete('/api/settings/providers/:providerId', (req, res) => {
+  const { providerId } = req.params;
+
+  try {
+    brahman.deleteProvider(providerId);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Set active provider
+app.post('/api/settings/providers/:providerId/activate', (req, res) => {
+  const { providerId } = req.params;
+
+  try {
+    brahman.setActiveProvider(providerId);
+    res.json({ success: true, active: providerId });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Test provider connection
+app.post('/api/settings/providers/:providerId/test', async (req, res) => {
+  const { providerId } = req.params;
+
+  try {
+    const config = brahman.loadProvidersConfig();
+    const providerConfig = config.providers[providerId];
+
+    if (!providerConfig) {
+      return res.status(404).json({ error: 'Provider not found' });
+    }
+
+    const provider = brahmanProviders.createProvider(providerId, providerConfig);
+    const health = await provider.healthCheck();
+
+    res.json({ success: health.healthy, ...health });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ============================================
+// BROWSER API
+// ============================================
 
 // Browser - launches native Brave
 app.post('/api/browser/launch', (req, res) => {

@@ -1,0 +1,37 @@
+[Unit]
+Description=AIOS Chromium Kiosk Browser
+Documentation=https://starternode.com
+After=aios-kernel.service display-manager.service
+Requires=aios-kernel.service
+
+[Service]
+Type=simple
+User=aios
+Group=aios
+Environment="DISPLAY=:0"
+Environment="XAUTHORITY=/home/aios/.Xauthority"
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/chromium-browser \
+    --kiosk \
+    --no-first-run \
+    --disable-infobars \
+    --disable-session-crashed-bubble \
+    --disable-restore-session-state \
+    --disable-translate \
+    --noerrdialogs \
+    --disable-pinch \
+    --overscroll-history-navigation=0 \
+    --disable-background-networking \
+    --disable-sync \
+    --disable-default-apps \
+    --disable-extensions \
+    --remote-debugging-port=9222 \
+    --user-data-dir=/aios/runtime/browser-profile \
+    http://localhost:8080/splash
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/aios/runtime/logs/chromium.log
+StandardError=append:/aios/runtime/logs/chromium.log
+
+[Install]
+WantedBy=graphical.target

@@ -18,6 +18,10 @@ runtime/
 # User data directory (personal files)
 aios/
 
+# Operations and assets
+operations/
+assets/
+
 # Claude Code local settings
 .claude/
 

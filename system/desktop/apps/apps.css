@@ -204,12 +204,59 @@
 }
 
 /* ============================================
-   Terminal App (for future use)
+   Terminal App
    ============================================ */
 
 .terminal-app {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--bg-base);
+  background: #0d1117;
+}
+
+.terminal-container {
+  flex: 1;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.terminal-container .xterm {
+  height: 100%;
+}
+
+.terminal-container .xterm-viewport {
+  border-radius: 4px;
+}
+
+.terminal-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+  font-size: 11px;
+  color: #8b949e;
+}
+
+.terminal-status-left,
+.terminal-status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminal-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f85149;
+}
+
+.terminal-status-dot.connected {
+  background: #3fb950;
+}
+
+.terminal-status-dot.disconnected {
+  background: #f85149;
 }

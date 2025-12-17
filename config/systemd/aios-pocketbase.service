@@ -1,0 +1,24 @@
+[Unit]
+Description=AIOS PocketBase Database
+Documentation=https://pocketbase.io
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=aios
+Group=aios
+WorkingDirectory=/aios/pocketbase
+ExecStart=/aios/pocketbase/pocketbase serve --http=127.0.0.1:8090 --dir=/aios/pocketbase/pb_data
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/aios/runtime/logs/pocketbase.log
+StandardError=append:/aios/runtime/logs/pocketbase.log
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/aios/pocketbase/pb_data /aios/runtime/logs
+
+[Install]
+WantedBy=multi-user.target

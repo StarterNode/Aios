@@ -1,6 +1,6 @@
 /**
  * AIOS Desktop - Power Menu
- * Handles power options: Lock, Restart, Shutdown, Recovery Mode
+ * Handles power options: Lock, Restart, Shutdown
  */
 
 const DesktopPower = {
@@ -54,12 +54,6 @@ const DesktopPower = {
     document.getElementById('powerShutdownBtn')?.addEventListener('click', () => {
       this.close();
       this.shutdown();
-    });
-
-    // Recovery Mode
-    document.getElementById('powerRecoveryBtn')?.addEventListener('click', () => {
-      this.close();
-      this.recovery();
     });
   },
 
@@ -138,16 +132,6 @@ const DesktopPower = {
           </div>
         `;
       }
-    });
-  },
-
-  /**
-   * Boot into recovery mode
-   */
-  recovery() {
-    console.log('[AIOS] Booting into recovery mode...');
-    this.showPowerAnimation('Entering Recovery Mode...', () => {
-      window.location.href = '/recovery';
     });
   },
 

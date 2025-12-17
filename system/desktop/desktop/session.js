@@ -25,7 +25,7 @@ const DesktopSession = {
             name: session.preferredName,
             preferredName: session.preferredName,
             email: session.email,
-            apps: ['files', 'browser', 'settings']
+            apps: ['terminal', 'files', 'settings']
           };
         }
       } catch (e) {
@@ -59,7 +59,7 @@ const DesktopSession = {
           name: data.user.name,
           preferredName: data.user.preferredName || data.user.name,
           email: data.user.email,
-          apps: ['files', 'browser', 'settings']
+          apps: ['terminal', 'files', 'settings']
         };
         DesktopState.userProfile = data.profile;
         console.log('[AIOS Desktop] Profile loaded:', data.profile);
@@ -82,7 +82,7 @@ const DesktopSession = {
       DesktopState.user = {
         name: 'User',
         preferredName: 'User',
-        apps: ['files', 'settings']
+        apps: ['terminal', 'files', 'settings']
       };
     }
   }

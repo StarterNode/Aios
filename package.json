@@ -1,15 +1,12 @@
 {
   "name": "aios",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "description": "AIOS - Agentic Operating System by StarterNode",
   "main": "system/electron/main.js",
   "scripts": {
     "start": "electron .",
-    "start:web": "node system/server/os.js",
     "dev": "electron . --dev",
-    "server": "node system/server/os.js",
-    "bare": "node system/server/os.js",
-    "recovery": "node system/recovery/boot.js"
+    "server": "node system/server/os.js"
   },
   "keywords": [
     "agentic",

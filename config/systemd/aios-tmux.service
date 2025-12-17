@@ -1,0 +1,16 @@
+[Unit]
+Description=AIOS tmux Session (for AI terminal access)
+Documentation=https://starternode.com
+After=network.target
+
+[Service]
+Type=forking
+User=aios
+Group=aios
+ExecStart=/usr/bin/tmux new-session -d -s aios
+ExecStop=/usr/bin/tmux kill-session -t aios
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
