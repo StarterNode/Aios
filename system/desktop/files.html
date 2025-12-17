@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIOS - Files</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Hide app titlebar when running in a windowed frame */
+    body.windowed .titlebar {
+      display: none;
+    }
+
+    /* Titlebar */
+    .titlebar {
+      height: 36px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      -webkit-app-region: drag;
+    }
+
+    .titlebar-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .window-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .window-btn.close { background: #ff5f57; }
+    .window-btn.minimize { background: #febc2e; }
+    .window-btn.maximize { background: #28c840; }
+
+    /* Toolbar */
+    .toolbar {
+      height: 48px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .toolbar-btn {
+      background: transparent;
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      color: var(--text-primary);
+      padding: 6px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .toolbar-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--primary-500);
+    }
+
+    .toolbar-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .path-bar {
+      flex: 1;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .path-segment {
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .path-segment:hover {
+      color: var(--primary-500);
+    }
+
+    .path-separator {
+      color: var(--text-tertiary);
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 200px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .sidebar-section {
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .sidebar-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .sidebar-item.active {
+      background: var(--primary-500);
+      color: white;
+    }
+
+    .sidebar-icon {
+      font-size: 16px;
+    }
+
+    /* File list */
+    .file-list {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 16px;
+    }
+
+    .file-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .file-item:hover {
+      background: var(--bg-elevated);
+    }
+
+    .file-item.selected {
+      background: var(--primary-500);
+      color: white;
+    }
+
+    .file-icon {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .file-name {
+      font-size: 12px;
+      text-align: center;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    /* List view */
+    .file-list-view {
+      display: none;
+    }
+
+    .file-list-view.active {
+      display: block;
+    }
+
+    .file-grid.active {
+      display: grid;
+    }
+
+    .file-grid:not(.active) {
+      display: none;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .file-row:hover {
+      background: var(--bg-elevated);
+    }
+
+    .file-row.selected {
+      background: var(--primary-500);
+      color: white;
+    }
+
+    .file-row-icon {
+      font-size: 20px;
+      margin-right: 12px;
+    }
+
+    .file-row-name {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .file-row-size {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      width: 80px;
+      text-align: right;
+    }
+
+    .file-row-date {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      width: 150px;
+      text-align: right;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-tertiary);
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    /* Context menu */
+    .context-menu {
+      position: fixed;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px;
+      min-width: 160px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      display: none;
+    }
+
+    .context-menu.show {
+      display: block;
+    }
+
+    .context-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .context-menu-item:hover {
+      background: var(--primary-500);
+      color: white;
+    }
+
+    .context-menu-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 4px 0;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 28px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="titlebar-title">Files</div>
+    <div class="window-controls">
+      <button class="window-btn minimize" onclick="window.aios?.window?.minimize()"></button>
+      <button class="window-btn maximize" onclick="window.aios?.window?.maximize()"></button>
+      <button class="window-btn close" onclick="window.location.href='/desktop'"></button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="toolbar-btn" id="btn-back" disabled>
+      <span>←</span> Back
+    </button>
+    <button class="toolbar-btn" id="btn-forward" disabled>
+      Forward <span>→</span>
+    </button>
+    <button class="toolbar-btn" id="btn-up" disabled>
+      <span>↑</span> Up
+    </button>
+    <div class="path-bar" id="path-bar">
+      <span class="path-segment" data-path="/">Home</span>
+    </div>
+    <button class="toolbar-btn" id="btn-new-folder">
+      <span>📁</span> New Folder
+    </button>
+    <button class="toolbar-btn" id="btn-refresh">
+      <span>↻</span>
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Favorites</div>
+        <div class="sidebar-item active" data-path="/">
+          <span class="sidebar-icon">🏠</span>
+          <span>Home</span>
+        </div>
+        <div class="sidebar-item" data-path="/Documents">
+          <span class="sidebar-icon">📄</span>
+          <span>Documents</span>
+        </div>
+        <div class="sidebar-item" data-path="/Downloads">
+          <span class="sidebar-icon">⬇️</span>
+          <span>Downloads</span>
+        </div>
+        <div class="sidebar-item" data-path="/Projects">
+          <span class="sidebar-icon">💼</span>
+          <span>Projects</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- File List -->
+    <div class="file-list" id="file-list">
+      <div class="file-grid active" id="file-grid"></div>
+      <div class="file-list-view" id="file-list-view"></div>
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <span class="empty-icon">📂</span>
+        <span>This folder is empty</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar" id="status-bar">
+    Loading...
+  </div>
+
+  <!-- Context Menu -->
+  <div class="context-menu" id="context-menu">
+    <div class="context-menu-item" data-action="open">Open</div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" data-action="rename">Rename</div>
+    <div class="context-menu-item" data-action="delete">Delete</div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" data-action="new-folder">New Folder</div>
+  </div>
+
+  <script>
+    // File Explorer State
+    const FilesApp = {
+      userId: null,
+      currentPath: '/',
+      history: ['/'],
+      historyIndex: 0,
+      selectedItem: null,
+      items: [],
+
+      async init() {
+        // Get userId from URL params first (for windowed mode), then try aios API, then localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        let userId = urlParams.get('userId');
+
+        if (!userId) {
+          const session = await window.aios?.auth?.getSession();
+          userId = session?.userId;
+        }
+
+        if (!userId) {
+          userId = localStorage.getItem('aios_user_id');
+        }
+
+        if (!userId) {
+          console.error('[Files] No user session found');
+          document.getElementById('status-bar').textContent = 'Error: No user session';
+          return;
+        }
+
+        this.userId = userId;
+
+        // Setup event listeners
+        this.setupEventListeners();
+
+        // Load initial directory
+        await this.loadDirectory('/');
+      },
+
+      setupEventListeners() {
+        // Toolbar buttons
+        document.getElementById('btn-back').onclick = () => this.goBack();
+        document.getElementById('btn-forward').onclick = () => this.goForward();
+        document.getElementById('btn-up').onclick = () => this.goUp();
+        document.getElementById('btn-refresh').onclick = () => this.refresh();
+        document.getElementById('btn-new-folder').onclick = () => this.createNewFolder();
+
+        // Sidebar items
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+          item.onclick = () => this.navigate(item.dataset.path);
+        });
+
+        // Context menu
+        document.addEventListener('contextmenu', (e) => this.showContextMenu(e));
+        document.addEventListener('click', () => this.hideContextMenu());
+
+        // Context menu actions
+        document.querySelectorAll('.context-menu-item').forEach(item => {
+          item.onclick = (e) => {
+            e.stopPropagation();
+            this.handleContextAction(item.dataset.action);
+          };
+        });
+
+        // Double-click to open
+        document.getElementById('file-grid').addEventListener('dblclick', (e) => {
+          const item = e.target.closest('.file-item');
+          if (item) this.openItem(item.dataset.path, item.dataset.isDir === 'true');
+        });
+      },
+
+      async loadDirectory(path) {
+        try {
+          const response = await fetch(`/api/files/list?userId=${this.userId}&path=${encodeURIComponent(path)}`);
+          const data = await response.json();
+
+          if (data.error) {
+            console.error('Error:', data.error);
+            return;
+          }
+
+          this.currentPath = data.path || '/';
+          this.items = data.items || [];
+
+          this.renderFileList();
+          this.updatePathBar();
+          this.updateToolbar(data.parent);
+          this.updateSidebar();
+          this.updateStatusBar();
+        } catch (error) {
+          console.error('Failed to load directory:', error);
+        }
+      },
+
+      renderFileList() {
+        const grid = document.getElementById('file-grid');
+        const emptyState = document.getElementById('empty-state');
+
+        if (this.items.length === 0) {
+          grid.innerHTML = '';
+          emptyState.style.display = 'flex';
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        grid.innerHTML = this.items.map(item => `
+          <div class="file-item"
+               data-path="${item.path}"
+               data-name="${item.name}"
+               data-is-dir="${item.isDirectory}"
+               onclick="FilesApp.selectItem(this)">
+            <span class="file-icon">${item.isDirectory ? '📁' : this.getFileIcon(item.name)}</span>
+            <span class="file-name">${item.name}</span>
+          </div>
+        `).join('');
+      },
+
+      getFileIcon(name) {
+        const ext = name.split('.').pop().toLowerCase();
+        const icons = {
+          js: '📜', ts: '📜', json: '📋',
+          html: '🌐', css: '🎨', scss: '🎨',
+          md: '📝', txt: '📝', log: '📝',
+          png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', svg: '🖼️',
+          mp3: '🎵', wav: '🎵', mp4: '🎬', mov: '🎬',
+          pdf: '📕', doc: '📘', docx: '📘',
+          zip: '📦', tar: '📦', gz: '📦',
+          sh: '⚙️', py: '🐍', rb: '💎'
+        };
+        return icons[ext] || '📄';
+      },
+
+      updatePathBar() {
+        const pathBar = document.getElementById('path-bar');
+        const segments = this.currentPath === '/' ? [''] : this.currentPath.split('/');
+
+        pathBar.innerHTML = segments.map((seg, i) => {
+          const path = segments.slice(0, i + 1).join('/') || '/';
+          const name = seg || 'Home';
+          return `<span class="path-segment" data-path="${path}" onclick="FilesApp.navigate('${path}')">${name}</span>` +
+                 (i < segments.length - 1 ? '<span class="path-separator">/</span>' : '');
+        }).join('');
+      },
+
+      updateToolbar(parent) {
+        document.getElementById('btn-back').disabled = this.historyIndex <= 0;
+        document.getElementById('btn-forward').disabled = this.historyIndex >= this.history.length - 1;
+        document.getElementById('btn-up').disabled = !parent || this.currentPath === '/';
+      },
+
+      updateSidebar() {
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+          item.classList.toggle('active', item.dataset.path === '/' + this.currentPath.split('/')[1] ||
+                                          (item.dataset.path === '/' && this.currentPath === '/'));
+        });
+      },
+
+      updateStatusBar() {
+        const statusBar = document.getElementById('status-bar');
+        const folders = this.items.filter(i => i.isDirectory).length;
+        const files = this.items.filter(i => !i.isDirectory).length;
+        statusBar.textContent = `${folders} folder${folders !== 1 ? 's' : ''}, ${files} file${files !== 1 ? 's' : ''}`;
+      },
+
+      navigate(path) {
+        // Add to history
+        this.history = this.history.slice(0, this.historyIndex + 1);
+        this.history.push(path);
+        this.historyIndex = this.history.length - 1;
+
+        this.loadDirectory(path);
+      },
+
+      goBack() {
+        if (this.historyIndex > 0) {
+          this.historyIndex--;
+          this.loadDirectory(this.history[this.historyIndex]);
+        }
+      },
+
+      goForward() {
+        if (this.historyIndex < this.history.length - 1) {
+          this.historyIndex++;
+          this.loadDirectory(this.history[this.historyIndex]);
+        }
+      },
+
+      goUp() {
+        const parentPath = this.currentPath.split('/').slice(0, -1).join('/') || '/';
+        this.navigate(parentPath);
+      },
+
+      refresh() {
+        this.loadDirectory(this.currentPath);
+      },
+
+      selectItem(element) {
+        // Deselect previous
+        document.querySelectorAll('.file-item.selected').forEach(el => el.classList.remove('selected'));
+        // Select new
+        element.classList.add('selected');
+        this.selectedItem = {
+          path: element.dataset.path,
+          name: element.dataset.name,
+          isDirectory: element.dataset.isDir === 'true'
+        };
+      },
+
+      openItem(path, isDirectory) {
+        if (isDirectory) {
+          this.navigate(path);
+        } else {
+          // TODO: Open file preview or editor
+          console.log('Open file:', path);
+        }
+      },
+
+      showContextMenu(e) {
+        e.preventDefault();
+        const menu = document.getElementById('context-menu');
+        menu.style.left = e.clientX + 'px';
+        menu.style.top = e.clientY + 'px';
+        menu.classList.add('show');
+      },
+
+      hideContextMenu() {
+        document.getElementById('context-menu').classList.remove('show');
+      },
+
+      handleContextAction(action) {
+        this.hideContextMenu();
+
+        switch (action) {
+          case 'open':
+            if (this.selectedItem) {
+              this.openItem(this.selectedItem.path, this.selectedItem.isDirectory);
+            }
+            break;
+          case 'rename':
+            if (this.selectedItem) this.renameItem();
+            break;
+          case 'delete':
+            if (this.selectedItem) this.deleteItem();
+            break;
+          case 'new-folder':
+            this.createNewFolder();
+            break;
+        }
+      },
+
+      async createNewFolder() {
+        const name = prompt('Folder name:');
+        if (!name) return;
+
+        const path = this.currentPath === '/' ? name : `${this.currentPath}/${name}`;
+        try {
+          const response = await fetch('/api/files/mkdir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: this.userId, path: path })
+          });
+          const data = await response.json();
+          if (data.success) {
+            this.refresh();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        } catch (error) {
+          console.error('Failed to create folder:', error);
+        }
+      },
+
+      async renameItem() {
+        const newName = prompt('New name:', this.selectedItem.name);
+        if (!newName || newName === this.selectedItem.name) return;
+
+        const oldPath = this.selectedItem.path;
+        const newPath = oldPath.replace(/[^/]+$/, newName);
+
+        try {
+          const response = await fetch('/api/files/rename', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: this.userId, oldPath: oldPath, newPath: newPath })
+          });
+          const data = await response.json();
+          if (data.success) {
+            this.refresh();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        } catch (error) {
+          console.error('Failed to rename:', error);
+        }
+      },
+
+      async deleteItem() {
+        if (!confirm(`Delete "${this.selectedItem.name}"?`)) return;
+
+        try {
+          const response = await fetch(`/api/files/delete?userId=${this.userId}&path=${encodeURIComponent(this.selectedItem.path)}`, {
+            method: 'DELETE'
+          });
+          const data = await response.json();
+          if (data.success) {
+            this.selectedItem = null;
+            this.refresh();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        } catch (error) {
+          console.error('Failed to delete:', error);
+        }
+      }
+    };
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      // Detect if running in a windowed frame
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('windowed') === 'true') {
+        document.body.classList.add('windowed');
+      }
+      FilesApp.init();
+    });
+  </script>
+</body>
+</html>

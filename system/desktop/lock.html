@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS - Locked</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/lock.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+</head>
+<body>
+  <!-- Full Screen Background -->
+  <div class="lock-background">
+    <div class="bg-gradient"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas class="bg-canvas" id="particleCanvas" data-particle-count="40" data-connections="false"></canvas>
+  </div>
+
+  <!-- Draggable titlebar area -->
+  <div class="titlebar-drag"></div>
+
+  <!-- Window Controls -->
+  <div class="window-controls">
+    <button class="window-btn minimize" onclick="window.aios?.window.minimize()">
+      <svg viewBox="0 0 12 12"><line x1="1" y1="6" x2="11" y2="6"/></svg>
+    </button>
+    <button class="window-btn maximize" onclick="window.aios?.window.maximize()">
+      <svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg>
+    </button>
+    <button class="window-btn close" onclick="window.aios?.window.close()">
+      <svg viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
+    </button>
+  </div>
+
+  <!-- Main Lock Screen -->
+  <div class="lock-screen">
+    <!-- Time & Date -->
+    <div class="lock-datetime">
+      <div class="lock-time" id="lockTime">--:--</div>
+      <div class="lock-date" id="lockDate">---</div>
+    </div>
+
+    <!-- User Card -->
+    <div class="user-card">
+      <div class="user-avatar" id="lockAvatar">U</div>
+      <div class="user-name" id="lockName">User</div>
+
+      <!-- Password Unlock Form -->
+      <div class="unlock-form">
+        <input
+          type="password"
+          id="passwordInput"
+          class="unlock-input"
+          placeholder="Enter Password"
+          autocomplete="current-password"
+        >
+        <button class="btn-unlock" id="unlockBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Actions -->
+  <div class="lock-actions">
+    <button class="lock-action-btn" id="switchProfileBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Switch Profile</span>
+    </button>
+    <button class="lock-action-btn" id="restartBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M21 12a9 9 0 1 1-9-9"/>
+        <polyline points="21 3 21 9 15 9"/>
+      </svg>
+      <span>Restart</span>
+    </button>
+    <button class="lock-action-btn lock-action-btn--danger" id="shutdownBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+        <line x1="12" y1="2" x2="12" y2="12"/>
+      </svg>
+      <span>Shut Down</span>
+    </button>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay hidden" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm</h2>
+        <p id="confirmMessage">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn--secondary" id="cancelConfirm">Cancel</button>
+        <button class="modal-btn modal-btn--danger" id="confirmAction">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock Screen Modules -->
+  <script src="/desktop/lock/state.js"></script>
+  <script src="/desktop/lock/clock.js"></script>
+  <script src="/desktop/lock/unlock.js"></script>
+  <script src="/desktop/lock/actions.js"></script>
+  <script src="/desktop/lock/index.js"></script>
+  <script src="/desktop/particles.js"></script>
+</body>
+</html>

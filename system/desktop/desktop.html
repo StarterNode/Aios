@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Agentic OS</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/desktop.css">
+  <link rel="stylesheet" href="/desktop/apps/apps.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="desktop">
+    <!-- AOS Title Bar (Electron only) -->
+    <div class="aos-titlebar" id="aosTitlebar">
+      <div class="titlebar-left">
+        <img src="/assets/logo.png" alt="AOS" class="titlebar-logo">
+        <span class="titlebar-brand">Agentic OS</span>
+      </div>
+      <div class="titlebar-center">
+        <span class="titlebar-clock" id="titlebarClock">--:--</span>
+      </div>
+      <div class="titlebar-right">
+        <div class="titlebar-status">
+          <i data-lucide="wifi" class="sn-icon sn-icon--sm"></i>
+          <i data-lucide="battery-full" class="sn-icon sn-icon--sm"></i>
+        </div>
+        <button class="titlebar-btn power-btn" id="powerBtn" title="Power">
+          <i data-lucide="power" class="sn-icon sn-icon--sm"></i>
+        </button>
+        <!-- Power Menu Dropdown -->
+        <div class="power-dropdown" id="powerDropdown">
+          <div class="dropdown-header">
+            <span class="dropdown-name">Power</span>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="powerLockBtn">
+            <i data-lucide="lock" class="sn-icon sn-icon--sm"></i>
+            <span>Lock</span>
+          </button>
+          <button class="dropdown-item" id="powerRestartBtn">
+            <i data-lucide="refresh-cw" class="sn-icon sn-icon--sm"></i>
+            <span>Restart</span>
+          </button>
+          <button class="dropdown-item" id="powerShutdownBtn">
+            <i data-lucide="power" class="sn-icon sn-icon--sm"></i>
+            <span>Shut Down</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item dropdown-item--warning" id="powerRecoveryBtn">
+            <i data-lucide="wrench" class="sn-icon sn-icon--sm"></i>
+            <span>Recovery Mode</span>
+          </button>
+        </div>
+        <div class="titlebar-controls">
+          <button class="titlebar-btn" id="btnMinimize" title="Minimize">
+            <i data-lucide="minus" class="sn-icon sn-icon--sm"></i>
+          </button>
+          <button class="titlebar-btn" id="btnMaximize" title="Maximize">
+            <i data-lucide="square" class="sn-icon sn-icon--sm"></i>
+          </button>
+          <button class="titlebar-btn titlebar-btn-close" id="btnClose" title="Close">
+            <i data-lucide="x" class="sn-icon sn-icon--sm"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="desktop-header">
+      <h1 class="welcome">Welcome back, <span id="userName">User</span></h1>
+      <div class="user-menu">
+        <button class="avatar-btn" id="userMenuBtn">
+          <span class="avatar" id="userAvatar">U</span>
+        </button>
+        <!-- User Dropdown Menu -->
+        <div class="user-dropdown" id="userDropdown">
+          <div class="dropdown-header">
+            <span class="dropdown-name" id="dropdownName">User</span>
+            <span class="dropdown-email" id="dropdownEmail">user@email.com</span>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="settingsBtn">
+            <i data-lucide="settings" class="sn-icon sn-icon--sm"></i>
+            <span>Settings</span>
+          </button>
+          <button class="dropdown-item" id="accountBtn">
+            <i data-lucide="user" class="sn-icon sn-icon--sm"></i>
+            <span>Account</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="lockBtn">
+            <i data-lucide="lock" class="sn-icon sn-icon--sm"></i>
+            <span>Lock</span>
+          </button>
+          <button class="dropdown-item dropdown-item--danger" id="logoutBtn">
+            <i data-lucide="log-out" class="sn-icon sn-icon--sm"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="desktop-main">
+      <!-- App Grid -->
+      <section class="section">
+        <h2 class="section-title">Your Apps</h2>
+        <div class="app-grid" id="appGrid">
+          <!-- Apps populated by JS -->
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="section">
+        <h2 class="section-title">Recent</h2>
+        <div class="activity-list" id="activityList">
+          <div class="empty-state">
+            <i data-lucide="inbox" class="sn-icon sn-icon--2xl sn-icon--muted"></i>
+            <p>No recent activity</p>
+            <p class="hint">Start using an app to see activity here</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Browser Toolbar (shown when browser is open) -->
+    <div class="browser-toolbar" id="browserToolbar">
+      <div class="browser-toolbar-left">
+        <button class="browser-btn" id="browserBack" title="Back">
+          <i data-lucide="arrow-left" class="sn-icon"></i>
+        </button>
+        <button class="browser-btn" id="browserForward" title="Forward">
+          <i data-lucide="arrow-right" class="sn-icon"></i>
+        </button>
+        <button class="browser-btn" id="browserRefresh" title="Refresh">
+          <i data-lucide="refresh-cw" class="sn-icon"></i>
+        </button>
+      </div>
+      <div class="browser-url-bar">
+        <i data-lucide="search" class="sn-icon sn-icon--sm"></i>
+        <input type="text" id="browserUrl" placeholder="Search or enter URL" />
+      </div>
+      <div class="browser-toolbar-right">
+        <button class="browser-btn browser-close" id="browserClose" title="Close Browser">
+          <i data-lucide="x" class="sn-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- App Window (hidden until app launched) -->
+    <div class="app-window" id="appWindow">
+      <div class="app-content" id="appContent">
+        <!-- App loads here -->
+      </div>
+    </div>
+
+    <!-- Dock -->
+    <nav class="dock" id="dock">
+      <!-- Dock items populated by JS -->
+    </nav>
+  </div>
+
+  <!-- Desktop Modules -->
+  <script src="/desktop/desktop/state.js"></script>
+  <script src="/desktop/desktop/session.js"></script>
+  <script src="/desktop/desktop/windows.js"></script>
+  <script src="/desktop/desktop/apps.js"></script>
+  <script src="/desktop/desktop/dock.js"></script>
+  <script src="/desktop/desktop/header.js"></script>
+  <script src="/desktop/desktop/titlebar.js"></script>
+  <script src="/desktop/desktop/browser.js"></script>
+  <script src="/desktop/desktop/activity.js"></script>
+  <script src="/desktop/desktop/power.js"></script>
+  <script src="/desktop/desktop/index.js"></script>
+  <!-- App Modules -->
+  <script src="/desktop/apps/files.js"></script>
+  <script>
+    // Initialize Lucide icons
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

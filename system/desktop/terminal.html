@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal - AIOS</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Hide app titlebar when running in a windowed frame */
+    body.windowed .titlebar {
+      display: none;
+    }
+
+    /* App Container */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg-base);
+    }
+
+    /* Titlebar */
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      -webkit-app-region: drag;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .window-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .window-btn.close { background: #ff5f57; }
+    .window-btn.minimize { background: #ffbd2e; }
+    .window-btn.maximize { background: #28c840; }
+
+    .titlebar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .titlebar-title svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.8;
+    }
+
+    .titlebar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--primary-500);
+      color: white;
+    }
+
+    .tab:hover {
+      background: var(--bg-hover);
+    }
+
+    .tab-close {
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      opacity: 0.5;
+      transition: all 0.2s;
+    }
+
+    .tab-close:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .new-tab-btn {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .new-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Terminal Container */
+    .terminal-container {
+      flex: 1;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    #terminal {
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* xterm customization */
+    .xterm {
+      padding: 8px;
+    }
+
+    .xterm-viewport {
+      border-radius: 8px;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .statusbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .statusbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #28c840;
+    }
+
+    .status-dot.disconnected {
+      background: #ff5f57;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .loading-overlay.hidden {
+      display: none;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--primary-500);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Titlebar -->
+    <div class="titlebar">
+      <div class="titlebar-left">
+        <div class="window-controls">
+          <button class="window-btn close" onclick="TerminalApp.close()"></button>
+          <button class="window-btn minimize" onclick="TerminalApp.minimize()"></button>
+          <button class="window-btn maximize" onclick="TerminalApp.maximize()"></button>
+        </div>
+        <div class="titlebar-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>Terminal</span>
+        </div>
+      </div>
+      <div class="titlebar-right">
+        <div class="tab-bar">
+          <div class="tab active">
+            <span>bash</span>
+            <span class="tab-close">×</span>
+          </div>
+          <button class="new-tab-btn" title="New Tab">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="terminal-container">
+      <div id="terminal"></div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="statusbar">
+      <div class="statusbar-left">
+        <div class="status-item">
+          <span class="status-dot" id="connection-status"></span>
+          <span id="connection-text">Connected</span>
+        </div>
+        <div class="status-item">
+          <span id="shell-info">bash</span>
+        </div>
+      </div>
+      <div class="statusbar-right">
+        <div class="status-item">
+          <span id="terminal-size">80×24</span>
+        </div>
+        <div class="status-item">
+          <span id="session-id">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Connecting to terminal...</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-web-links@0.9.0/lib/xterm-addon-web-links.min.js"></script>
+  <script>
+    const TerminalApp = {
+      term: null,
+      fitAddon: null,
+      ws: null,
+      userId: null,
+      sessionId: null,
+      reconnectAttempts: 0,
+      maxReconnectAttempts: 5,
+
+      async init() {
+        // Get user ID from URL or localStorage
+        const params = new URLSearchParams(window.location.search);
+        this.userId = params.get('userId') || localStorage.getItem('aios_user_id');
+
+        if (!this.userId) {
+          this.showError('No user session. Please log in.');
+          return;
+        }
+
+        // Initialize xterm
+        this.initTerminal();
+
+        // Connect to WebSocket
+        this.connect();
+
+        // Handle window resize
+        window.addEventListener('resize', () => this.handleResize());
+      },
+
+      initTerminal() {
+        // Create terminal instance
+        this.term = new Terminal({
+          cursorBlink: true,
+          cursorStyle: 'block',
+          fontSize: 14,
+          fontFamily: '"SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, "Courier New", monospace',
+          theme: {
+            background: '#0d1117',
+            foreground: '#c9d1d9',
+            cursor: '#58a6ff',
+            cursorAccent: '#0d1117',
+            selection: 'rgba(56, 139, 253, 0.4)',
+            black: '#484f58',
+            red: '#ff7b72',
+            green: '#3fb950',
+            yellow: '#d29922',
+            blue: '#58a6ff',
+            magenta: '#bc8cff',
+            cyan: '#39c5cf',
+            white: '#b1bac4',
+            brightBlack: '#6e7681',
+            brightRed: '#ffa198',
+            brightGreen: '#56d364',
+            brightYellow: '#e3b341',
+            brightBlue: '#79c0ff',
+            brightMagenta: '#d2a8ff',
+            brightCyan: '#56d4dd',
+            brightWhite: '#f0f6fc'
+          },
+          allowTransparency: true,
+          scrollback: 10000
+        });
+
+        // Load addons
+        this.fitAddon = new FitAddon.FitAddon();
+        this.term.loadAddon(this.fitAddon);
+
+        const webLinksAddon = new WebLinksAddon.WebLinksAddon();
+        this.term.loadAddon(webLinksAddon);
+
+        // Open terminal in container
+        this.term.open(document.getElementById('terminal'));
+
+        // Fit to container
+        setTimeout(() => {
+          this.fitAddon.fit();
+          this.updateSizeDisplay();
+        }, 100);
+
+        // Handle terminal input
+        this.term.onData((data) => {
+          if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            this.ws.send(JSON.stringify({ type: 'input', data: data }));
+          }
+        });
+
+        // Handle terminal resize
+        this.term.onResize(({ cols, rows }) => {
+          if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            this.ws.send(JSON.stringify({ type: 'resize', cols: cols, rows: rows }));
+          }
+          this.updateSizeDisplay();
+        });
+      },
+
+      connect() {
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsHost = window.location.host;
+        const wsUrl = `${wsProtocol}//${wsHost}/ws/terminal?userId=${this.userId}`;
+
+        this.ws = new WebSocket(wsUrl);
+
+        this.ws.onopen = () => {
+          console.log('[Terminal] WebSocket connected');
+          this.reconnectAttempts = 0;
+          this.setConnectionStatus(true);
+        };
+
+        this.ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+
+            switch (msg.type) {
+              case 'ready':
+                this.sessionId = msg.sessionId;
+                document.getElementById('session-id').textContent = msg.sessionId.slice(0, 12);
+                document.getElementById('loading').classList.add('hidden');
+                this.term.focus();
+                // Send initial resize
+                this.ws.send(JSON.stringify({
+                  type: 'resize',
+                  cols: this.term.cols,
+                  rows: this.term.rows
+                }));
+                break;
+
+              case 'output':
+                this.term.write(msg.data);
+                break;
+
+              case 'exit':
+                this.term.write('\r\n\x1b[33m[Process exited with code ' + msg.code + ']\x1b[0m\r\n');
+                this.setConnectionStatus(false);
+                break;
+            }
+          } catch (err) {
+            console.error('[Terminal] Message parse error:', err);
+          }
+        };
+
+        this.ws.onclose = () => {
+          console.log('[Terminal] WebSocket closed');
+          this.setConnectionStatus(false);
+
+          // Attempt reconnection
+          if (this.reconnectAttempts < this.maxReconnectAttempts) {
+            this.reconnectAttempts++;
+            this.term.write(`\r\n\x1b[33m[Reconnecting... attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts}]\x1b[0m\r\n`);
+            setTimeout(() => this.connect(), 2000);
+          } else {
+            this.term.write('\r\n\x1b[31m[Connection lost. Refresh to reconnect.]\x1b[0m\r\n');
+          }
+        };
+
+        this.ws.onerror = (error) => {
+          console.error('[Terminal] WebSocket error:', error);
+        };
+      },
+
+      setConnectionStatus(connected) {
+        const dot = document.getElementById('connection-status');
+        const text = document.getElementById('connection-text');
+
+        if (connected) {
+          dot.classList.remove('disconnected');
+          text.textContent = 'Connected';
+        } else {
+          dot.classList.add('disconnected');
+          text.textContent = 'Disconnected';
+        }
+      },
+
+      handleResize() {
+        if (this.fitAddon) {
+          this.fitAddon.fit();
+        }
+      },
+
+      updateSizeDisplay() {
+        if (this.term) {
+          document.getElementById('terminal-size').textContent = `${this.term.cols}×${this.term.rows}`;
+        }
+      },
+
+      showError(message) {
+        document.getElementById('loading').innerHTML = `
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff5f57" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="loading-text" style="color: #ff5f57;">${message}</div>
+        `;
+      },
+
+      close() {
+        if (this.ws) {
+          this.ws.close();
+        }
+        // If in iframe, notify parent
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'app-close', app: 'terminal' }, '*');
+        } else {
+          window.location.href = '/desktop';
+        }
+      },
+
+      minimize() {
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'app-minimize', app: 'terminal' }, '*');
+        }
+      },
+
+      maximize() {
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'app-maximize', app: 'terminal' }, '*');
+        }
+      }
+    };
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Detect if running in a windowed frame
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('windowed') === 'true') {
+        document.body.classList.add('windowed');
+      }
+      TerminalApp.init();
+    });
+  </script>
+</body>
+</html>

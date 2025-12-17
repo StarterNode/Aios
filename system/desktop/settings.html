@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS - Settings</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/settings.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="settings-container">
+    <!-- Top Bar (Ubuntu-style) -->
+    <header class="settings-topbar">
+      <div class="topbar-left">
+        <button class="topbar-btn back-btn" id="backBtn" title="Back to Desktop">
+          <i data-lucide="arrow-left" class="icon"></i>
+        </button>
+        <span class="topbar-title">Settings</span>
+      </div>
+      <div class="topbar-center">
+        <span class="topbar-clock" id="topbarClock">--:--</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-status">
+          <i data-lucide="wifi" class="icon icon-sm"></i>
+          <i data-lucide="battery-full" class="icon icon-sm"></i>
+        </div>
+        <div class="topbar-user" id="topbarUser">
+          <span class="user-name" id="topbarUserName">User</span>
+          <span class="user-avatar" id="topbarAvatar">U</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Settings Layout -->
+    <div class="settings-layout">
+      <!-- Sidebar Navigation -->
+      <nav class="settings-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-item active" data-panel="system">
+            <i data-lucide="hard-drive" class="icon"></i>
+            <span>System</span>
+          </div>
+          <div class="sidebar-item" data-panel="profile">
+            <i data-lucide="user" class="icon"></i>
+            <span>Profile</span>
+          </div>
+          <div class="sidebar-item" data-panel="storage">
+            <i data-lucide="database" class="icon"></i>
+            <span>Storage</span>
+          </div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+          <div class="sidebar-item" data-panel="tenants">
+            <i data-lucide="users" class="icon"></i>
+            <span>Tenants</span>
+            <span class="badge" id="tenantCount">0</span>
+          </div>
+          <div class="sidebar-item" data-panel="security">
+            <i data-lucide="shield" class="icon"></i>
+            <span>Security</span>
+          </div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+          <div class="sidebar-item" data-panel="about">
+            <i data-lucide="info" class="icon"></i>
+            <span>About</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Content Panels -->
+      <main class="settings-content">
+        <!-- System Panel -->
+        <section class="settings-panel active" id="panel-system">
+          <div class="panel-header">
+            <h1>System</h1>
+            <p class="panel-subtitle">AIOS instance configuration</p>
+          </div>
+
+          <!-- Drive Info Card -->
+          <div class="settings-card drive-card">
+            <div class="drive-icon">
+              <i data-lucide="hard-drive" class="icon icon-xl"></i>
+            </div>
+            <div class="drive-info">
+              <h2 class="drive-name" id="driveName">Loading...</h2>
+              <p class="drive-path" id="drivePath">/aios/...</p>
+              <div class="drive-meta">
+                <span class="drive-role" id="driveRole">Admin</span>
+                <span class="drive-instance" id="instanceName">AIOS ONE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Settings -->
+          <div class="settings-group">
+            <h3>Instance Settings</h3>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Instance Name</span>
+                <span class="setting-hint">The name of this AIOS deployment</span>
+              </div>
+              <input type="text" class="setting-input" id="instanceNameInput" value="AIOS ONE">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Version</span>
+                <span class="setting-hint">Current AIOS version</span>
+              </div>
+              <span class="setting-value" id="versionValue">1.3.0</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Initialized</span>
+                <span class="setting-hint">When this instance was created</span>
+              </div>
+              <span class="setting-value" id="initializedValue">--</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Panel -->
+        <section class="settings-panel" id="panel-profile">
+          <div class="panel-header">
+            <h1>Profile</h1>
+            <p class="panel-subtitle">Your account settings</p>
+          </div>
+
+          <div class="settings-card profile-card">
+            <div class="profile-avatar" id="profileAvatar">U</div>
+            <div class="profile-info">
+              <h2 id="profileName">User</h2>
+              <p id="profileEmail">user@example.com</p>
+              <span class="profile-role" id="profileRole">Admin</span>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Account Details</h3>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Display Name</span>
+                <span class="setting-hint">How you appear in the system</span>
+              </div>
+              <input type="text" class="setting-input" id="displayNameInput" value="">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Email</span>
+                <span class="setting-hint">Your account email</span>
+              </div>
+              <span class="setting-value" id="emailValue">--</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Phone</span>
+                <span class="setting-hint">Verified phone number</span>
+              </div>
+              <span class="setting-value" id="phoneValue">--</span>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Security</h3>
+            <div class="setting-row clickable" id="changePasswordRow">
+              <div class="setting-label">
+                <span>Change Password</span>
+                <span class="setting-hint">Update your account password</span>
+              </div>
+              <i data-lucide="chevron-right" class="icon"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- Storage Panel -->
+        <section class="settings-panel" id="panel-storage">
+          <div class="panel-header">
+            <h1>Storage</h1>
+            <p class="panel-subtitle">Disk usage and files</p>
+          </div>
+
+          <div class="settings-card storage-card">
+            <div class="storage-visual">
+              <div class="storage-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" class="storage-ring-bg"/>
+                  <circle cx="50" cy="50" r="45" class="storage-ring-fill" id="storageRing"/>
+                </svg>
+                <div class="storage-percent" id="storagePercent">0%</div>
+              </div>
+            </div>
+            <div class="storage-info">
+              <div class="storage-stat">
+                <span class="stat-label">Used</span>
+                <span class="stat-value" id="storageUsed">0 B</span>
+              </div>
+              <div class="storage-stat">
+                <span class="stat-label">Available</span>
+                <span class="stat-value" id="storageAvailable">Unlimited</span>
+              </div>
+              <div class="storage-stat">
+                <span class="stat-label">Total</span>
+                <span class="stat-value" id="storageTotal">Unlimited</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Folders</h3>
+            <div class="folder-list" id="folderList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Tenants Panel (Admin Only) -->
+        <section class="settings-panel" id="panel-tenants">
+          <div class="panel-header">
+            <h1>Tenants</h1>
+            <p class="panel-subtitle">Manage users on this system</p>
+          </div>
+
+          <div class="settings-group">
+            <div class="tenant-list" id="tenantList">
+              <div class="empty-state">
+                <i data-lucide="users" class="icon icon-2xl"></i>
+                <p>No tenants yet</p>
+                <span class="hint">Users who register will appear here</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Security Panel -->
+        <section class="settings-panel" id="panel-security">
+          <div class="panel-header">
+            <h1>Security</h1>
+            <p class="panel-subtitle">Authentication and access control</p>
+          </div>
+
+          <div class="settings-group">
+            <h3>Authentication</h3>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Phone Verified</span>
+                <span class="setting-hint">SMS verification status</span>
+              </div>
+              <span class="setting-badge success" id="phoneVerified">Verified</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Email Verified</span>
+                <span class="setting-hint">Email verification status</span>
+              </div>
+              <span class="setting-badge" id="emailVerified">Pending</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- About Panel -->
+        <section class="settings-panel" id="panel-about">
+          <div class="panel-header">
+            <h1>About AIOS</h1>
+            <p class="panel-subtitle">Agentic Operating System</p>
+          </div>
+
+          <div class="about-logo">
+            <img src="/assets/logo.png" alt="AIOS" class="logo-img">
+            <h2>AIOS</h2>
+            <p>Agentic Operating System</p>
+            <span class="version-badge" id="aboutVersion">v1.3.0</span>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Built by</span>
+              </div>
+              <span class="setting-value">StarterNode LLC</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Architecture</span>
+              </div>
+              <span class="setting-value">Multi-Tenant OS</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Database</span>
+              </div>
+              <span class="setting-value">PocketBase</span>
+            </div>
+          </div>
+
+          <div class="about-footer">
+            <p>Build Anything. Own Everything.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modules -->
+  <script src="/desktop/settings/state.js"></script>
+  <script src="/desktop/settings/data.js"></script>
+  <script src="/desktop/settings/navigation.js"></script>
+  <script src="/desktop/settings/clock.js"></script>
+  <script src="/desktop/settings/panels/system.js"></script>
+  <script src="/desktop/settings/panels/profile.js"></script>
+  <script src="/desktop/settings/panels/storage.js"></script>
+  <script src="/desktop/settings/panels/about.js"></script>
+  <script src="/desktop/settings/index.js"></script>
+</body>
+</html>

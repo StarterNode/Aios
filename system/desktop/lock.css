@@ -1,0 +1,809 @@
+/* AIOS Lock Screen - Full Screen Spiritual Tech */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  background: var(--bg-base, #09090b);
+  color: var(--text-primary, #fafafa);
+}
+
+/* ============================================
+   BACKGROUND - Full Screen Ambient
+   ============================================ */
+
+.lock-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(0, 191, 99, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(68, 13, 195, 0.05) 0%, transparent 70%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.orb-1 {
+  width: 500px;
+  height: 500px;
+  background: linear-gradient(135deg, var(--primary-500, #8b5cf6), var(--primary-600, #7c3aed));
+  top: -150px;
+  right: -100px;
+  animation: float1 30s ease-in-out infinite;
+}
+
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, #00bf63, #00a855);
+  bottom: -100px;
+  left: -100px;
+  animation: float2 25s ease-in-out infinite;
+}
+
+.orb-3 {
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, #440DC3, #8b5cf6);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.2;
+  animation: pulse 8s ease-in-out infinite;
+}
+
+@keyframes float1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-80px, 80px) scale(1.1); }
+}
+
+@keyframes float2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, -60px) scale(1.05); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.25; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+.bg-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ============================================
+   WINDOW CONTROLS - Minimal
+   ============================================ */
+
+.window-controls {
+  position: fixed;
+  top: 0;
+  right: 0;
+  display: flex;
+  -webkit-app-region: no-drag;
+  z-index: 1000;
+}
+
+.window-btn {
+  width: 46px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.window-btn svg {
+  width: 12px;
+  height: 12px;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.window-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.window-btn:hover svg {
+  stroke: rgba(255, 255, 255, 0.8);
+}
+
+.window-btn.close:hover {
+  background: #e81123;
+}
+
+.window-btn.close:hover svg {
+  stroke: white;
+}
+
+.titlebar-drag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 138px;
+  height: 36px;
+  -webkit-app-region: drag;
+}
+
+/* ============================================
+   MAIN LAYOUT - Full Screen Centered
+   ============================================ */
+
+.lock-screen {
+  position: relative;
+  z-index: 10;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================
+   TIME & DATE - Large, Prominent
+   ============================================ */
+
+.lock-datetime {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.lock-time {
+  font-size: 120px;
+  font-weight: 200;
+  color: white;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+}
+
+.lock-date {
+  font-size: 22px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+/* ============================================
+   USER CARD - Floating Glass Panel
+   ============================================ */
+
+.user-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 56px 40px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  min-width: 340px;
+  max-width: 360px;
+}
+
+.user-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-start, #440DC3), var(--primary-end, #8b5cf6));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+  font-weight: 500;
+  box-shadow: 0 8px 32px rgba(68, 13, 195, 0.4);
+  margin-bottom: 16px;
+}
+
+.user-name {
+  font-size: 22px;
+  font-weight: 500;
+  color: white;
+  margin-bottom: 28px;
+}
+
+/* ============================================
+   AUTH TOGGLE - Subtle Pills
+   ============================================ */
+
+.auth-toggle {
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+
+.auth-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+.auth-toggle-btn:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.auth-toggle-btn.active {
+  background: rgba(139, 92, 246, 0.2);
+  color: var(--primary-400, #a78bfa);
+}
+
+.auth-toggle-btn.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================
+   UNLOCK INPUT - Clean Minimal
+   ============================================ */
+
+.unlock-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.input-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+.unlock-input {
+  width: 100%;
+  height: 48px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0 16px;
+  font-size: 15px;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.unlock-input.pin-input {
+  text-align: center;
+  letter-spacing: 8px;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.unlock-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0;
+  font-size: 14px;
+}
+
+.unlock-input:focus {
+  outline: none;
+  border-color: var(--primary-500, #8b5cf6);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
+}
+
+.unlock-input.error {
+  border-color: var(--error, #ef4444);
+  animation: shake 0.4s ease;
+}
+
+.unlock-input.hidden {
+  display: none;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.btn-unlock {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary-500, #8b5cf6), var(--primary-600, #7c3aed));
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-unlock svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-unlock:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+}
+
+.btn-unlock:active {
+  transform: scale(0.98);
+}
+
+.btn-unlock:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================
+   ERROR MESSAGE
+   ============================================ */
+
+.lock-error {
+  height: 20px;
+  font-size: 13px;
+  color: var(--error, #ef4444);
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* ============================================
+   PIN SETUP LINK
+   ============================================ */
+
+.setup-pin-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+}
+
+.setup-pin-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+}
+
+.setup-pin-btn:hover {
+  color: var(--primary-400, #a78bfa);
+}
+
+.setup-pin-btn.hidden {
+  display: none;
+}
+
+/* ============================================
+   BOTTOM ACTIONS - OS Style
+   ============================================ */
+
+.lock-actions {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  z-index: 100;
+}
+
+.lock-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.lock-action-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.lock-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.lock-action-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--error, #ef4444);
+}
+
+/* ============================================
+   MODALS - Glass Morphism
+   ============================================ */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: rgba(24, 24, 27, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 380px;
+  animation: slideUp 0.2s ease;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  padding: 28px 28px 16px;
+  text-align: center;
+}
+
+.modal-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 6px;
+}
+
+.modal-header p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.modal-body {
+  padding: 0 28px 28px;
+}
+
+.pin-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pin-setup-form label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pin-setup-form label:first-child {
+  margin-top: 0;
+}
+
+.modal-input {
+  width: 100%;
+  height: 52px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 24px;
+  font-weight: 300;
+  color: white;
+  text-align: center;
+  letter-spacing: 12px;
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: var(--primary-500, #8b5cf6);
+}
+
+.modal-input::placeholder {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.modal-error {
+  font-size: 13px;
+  color: var(--error, #ef4444);
+  min-height: 20px;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.confirm-warning {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.modal-footer {
+  padding: 0 28px 28px;
+  display: flex;
+  gap: 12px;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-btn--secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.modal-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.modal-btn--primary {
+  background: linear-gradient(135deg, var(--primary-500, #8b5cf6), var(--primary-600, #7c3aed));
+  border: none;
+  color: white;
+}
+
+.modal-btn--primary:hover {
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+.modal-btn--danger {
+  background: var(--error, #ef4444);
+  border: none;
+  color: white;
+}
+
+.modal-btn--danger:hover {
+  background: #dc2626;
+}
+
+/* ============================================
+   TOUCH KEYPAD - Phone Style
+   ============================================ */
+
+.pin-keypad {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.pin-keypad.hidden {
+  display: none;
+}
+
+.keypad-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.keypad-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  font-size: 28px;
+  font-weight: 300;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.keypad-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.keypad-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.keypad-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.keypad-btn--secondary {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.keypad-btn--secondary:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.keypad-btn--primary {
+  background: linear-gradient(135deg, var(--primary-500, #8b5cf6), var(--primary-600, #7c3aed));
+  border: none;
+}
+
+.keypad-btn--primary:hover {
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+/* PIN Dots Display */
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transition: all 0.2s ease;
+}
+
+.pin-dot.filled {
+  background: var(--primary-400, #a78bfa);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+}
+
+.pin-dot.error {
+  background: var(--error, #ef4444);
+  animation: shake 0.4s ease;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 480px) {
+  .keypad-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lock-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lock-action-btn {
+    min-width: 160px;
+  }
+}
+
+@media (min-width: 601px) {
+  .lock-time {
+    font-size: 100px;
+  }
+
+  .lock-date {
+    font-size: 20px;
+  }
+
+  .user-card {
+    padding: 40px 48px;
+    min-width: 340px;
+  }
+
+  .lock-actions {
+    gap: 20px;
+  }
+}

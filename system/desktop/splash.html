@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/splash.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+</head>
+<body>
+  <!-- Draggable titlebar area -->
+  <div class="titlebar-drag"></div>
+
+  <!-- Window Controls -->
+  <div class="window-controls">
+    <button class="window-btn minimize" onclick="window.aios?.window.minimize()">
+      <svg viewBox="0 0 12 12">
+        <line x1="1" y1="6" x2="11" y2="6"/>
+      </svg>
+    </button>
+    <button class="window-btn maximize" onclick="window.aios?.window.maximize()">
+      <svg viewBox="0 0 12 12">
+        <rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/>
+      </svg>
+    </button>
+    <button class="window-btn close" onclick="window.aios?.window.close()">
+      <svg viewBox="0 0 12 12">
+        <line x1="2" y1="2" x2="10" y2="10"/>
+        <line x1="10" y1="2" x2="2" y2="10"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="splash">
+    <!-- Spinning Logo -->
+    <div class="logo-wrapper">
+      <div class="logo-ring"></div>
+      <div class="logo-ring-inner"></div>
+      <img src="/assets/StarterNode Logo.png" alt="StarterNode" class="logo-img">
+    </div>
+
+    <!-- AIOS Brand -->
+    <div class="brand">
+      <h1 class="aios-text">AIOS</h1>
+      <p class="tagline">Agentic Operating System</p>
+      <span class="version">v1.0</span>
+    </div>
+
+    <!-- Loading Dots -->
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+  </div>
+</body>
+</html>

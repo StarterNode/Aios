@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS - Verify Phone</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/auth.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <style>
+    /* Code Input Group */
+    .code-input-group {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    .code-input {
+      width: 48px;
+      height: 56px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      font-size: 24px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    .code-input.filled {
+      border-color: var(--success);
+    }
+
+    .code-input.error {
+      border-color: var(--error);
+    }
+
+    .verify-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .phone-display {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .resend-section {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .resend-link {
+      font-size: 14px;
+      color: var(--primary-500);
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-decoration: none;
+    }
+
+    .resend-link:hover {
+      text-decoration: underline;
+    }
+
+    .resend-link:disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .countdown {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <!-- Logo Header -->
+    <div class="auth-header">
+      <h1 class="logo-text">AIOS</h1>
+      <p class="logo-tagline">by StarterNode</p>
+    </div>
+
+    <!-- Verify Card -->
+    <div class="auth-card">
+      <h2 class="form-title">Verify Your Phone</h2>
+      <p class="verify-subtitle">
+        We sent a code to <span class="phone-display" id="phoneDisplay">your phone</span>
+      </p>
+
+      <!-- Code Input -->
+      <div class="code-input-group" id="codeInputGroup">
+        <input type="text" class="code-input" maxlength="1" data-index="0" inputmode="numeric" pattern="[0-9]*">
+        <input type="text" class="code-input" maxlength="1" data-index="1" inputmode="numeric" pattern="[0-9]*">
+        <input type="text" class="code-input" maxlength="1" data-index="2" inputmode="numeric" pattern="[0-9]*">
+        <input type="text" class="code-input" maxlength="1" data-index="3" inputmode="numeric" pattern="[0-9]*">
+        <input type="text" class="code-input" maxlength="1" data-index="4" inputmode="numeric" pattern="[0-9]*">
+        <input type="text" class="code-input" maxlength="1" data-index="5" inputmode="numeric" pattern="[0-9]*">
+      </div>
+
+      <!-- Error -->
+      <div class="global-error" id="verifyError"></div>
+
+      <!-- Verify Button -->
+      <button type="button" class="btn btn-primary" id="verifyBtn">
+        <span class="btn-text">Verify</span>
+        <span class="btn-loader"></span>
+      </button>
+
+      <!-- Resend -->
+      <div class="resend-section">
+        <span class="countdown" id="countdown"></span>
+        <button class="resend-link" id="resendBtn" disabled>Resend code</button>
+      </div>
+    </div>
+
+    <!-- Version -->
+    <div class="auth-footer">
+      <span class="version">v1.0</span>
+    </div>
+  </div>
+
+  <script>
+    // Check if we're in Electron
+    const isElectron = window.aios !== undefined;
+
+    // Get URL params
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get('userId');
+    const phone = params.get('phone');
+
+    // Display phone
+    const phoneDisplay = document.getElementById('phoneDisplay');
+    if (phone) {
+      // Format for display
+      const formatted = phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
+      phoneDisplay.textContent = formatted || phone;
+    }
+
+    // Code inputs
+    const codeInputs = document.querySelectorAll('.code-input');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const verifyError = document.getElementById('verifyError');
+    const resendBtn = document.getElementById('resendBtn');
+    const countdown = document.getElementById('countdown');
+
+    // Auto-focus and auto-advance
+    codeInputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        const value = e.target.value.replace(/\D/g, '');
+        e.target.value = value;
+
+        if (value && index < codeInputs.length - 1) {
+          codeInputs[index + 1].focus();
+        }
+
+        // Check if all filled
+        const code = getCode();
+        if (code.length === 6) {
+          verifyCode();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && index > 0) {
+          codeInputs[index - 1].focus();
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const paste = (e.clipboardData || window.clipboardData).getData('text');
+        const digits = paste.replace(/\D/g, '').slice(0, 6);
+
+        digits.split('').forEach((digit, i) => {
+          if (codeInputs[i]) {
+            codeInputs[i].value = digit;
+          }
+        });
+
+        if (digits.length === 6) {
+          verifyCode();
+        }
+      });
+    });
+
+    // Focus first input
+    codeInputs[0].focus();
+
+    // Get code from inputs
+    function getCode() {
+      return Array.from(codeInputs).map(input => input.value).join('');
+    }
+
+    // Verify code
+    async function verifyCode() {
+      const code = getCode();
+      if (code.length !== 6) return;
+
+      verifyBtn.classList.add('loading');
+      verifyBtn.disabled = true;
+      verifyError.textContent = '';
+
+      try {
+        const response = await fetch('/api/auth/verify/check-sms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, code })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Verification failed');
+        }
+
+        // Success - go to email verification
+        window.location.href = `/verify-email?userId=${userId}`;
+
+      } catch (error) {
+        console.error('Verify error:', error);
+        verifyError.textContent = error.message;
+
+        // Shake and clear inputs
+        codeInputs.forEach(input => {
+          input.classList.add('error');
+          input.value = '';
+        });
+        codeInputs[0].focus();
+
+        setTimeout(() => {
+          codeInputs.forEach(input => input.classList.remove('error'));
+        }, 500);
+
+      } finally {
+        verifyBtn.classList.remove('loading');
+        verifyBtn.disabled = false;
+      }
+    }
+
+    verifyBtn.addEventListener('click', verifyCode);
+
+    // Resend countdown
+    let resendTimer = 60;
+    function updateCountdown() {
+      if (resendTimer > 0) {
+        countdown.textContent = `Resend in ${resendTimer}s`;
+        resendBtn.disabled = true;
+        resendTimer--;
+        setTimeout(updateCountdown, 1000);
+      } else {
+        countdown.textContent = '';
+        resendBtn.disabled = false;
+      }
+    }
+    updateCountdown();
+
+    // Resend code
+    resendBtn.addEventListener('click', async () => {
+      if (resendBtn.disabled) return;
+
+      resendBtn.disabled = true;
+      resendBtn.textContent = 'Sending...';
+
+      try {
+        const response = await fetch('/api/auth/verify/send-sms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, phone })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to resend');
+        }
+
+        // Reset countdown
+        resendTimer = 60;
+        updateCountdown();
+        resendBtn.textContent = 'Resend code';
+
+      } catch (error) {
+        console.error('Resend error:', error);
+        verifyError.textContent = error.message;
+        resendBtn.disabled = false;
+        resendBtn.textContent = 'Resend code';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recovery Mode - AIOS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, Monaco, 'Courier New', monospace;
+      background: #0a0a0f;
+      color: #00ff00;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Recovery Container */
+    .recovery-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .recovery-header {
+      padding: 20px;
+      border-bottom: 1px solid #1a1a2e;
+      background: #0d0d14;
+    }
+
+    .recovery-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .recovery-logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff6b35;
+    }
+
+    .recovery-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .recovery-info h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .recovery-info span {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      gap: 40px;
+      padding: 12px 20px;
+      background: #111118;
+      border-bottom: 1px solid #1a1a2e;
+      font-size: 12px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-label {
+      color: #666;
+    }
+
+    .status-value {
+      color: #00ff00;
+    }
+
+    .status-value.warning {
+      color: #ffaa00;
+    }
+
+    .status-value.error {
+      color: #ff4444;
+    }
+
+    /* Main Content */
+    .recovery-main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .recovery-sidebar {
+      width: 200px;
+      background: #0d0d14;
+      border-right: 1px solid #1a1a2e;
+      padding: 16px 0;
+    }
+
+    .sidebar-section {
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      padding: 0 16px 8px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #888;
+      font-size: 13px;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .sidebar-item.active {
+      background: rgba(0, 255, 0, 0.1);
+      color: #00ff00;
+      border-left: 2px solid #00ff00;
+    }
+
+    .sidebar-item svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Terminal Area */
+    .terminal-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .terminal-output {
+      flex: 1;
+      padding: 16px 20px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .terminal-line {
+      margin-bottom: 2px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .terminal-line.prompt {
+      color: #00aaff;
+    }
+
+    .terminal-line.success {
+      color: #00ff00;
+    }
+
+    .terminal-line.warning {
+      color: #ffaa00;
+    }
+
+    .terminal-line.error {
+      color: #ff4444;
+    }
+
+    .terminal-line.info {
+      color: #888;
+    }
+
+    .terminal-line.header {
+      color: #ff6b35;
+      font-weight: bold;
+    }
+
+    /* Terminal Input */
+    .terminal-input-container {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      background: #111118;
+      border-top: 1px solid #1a1a2e;
+    }
+
+    .terminal-prompt {
+      color: #00aaff;
+      margin-right: 8px;
+    }
+
+    .terminal-input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #00ff00;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Help Panel */
+    .help-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 350px;
+      background: #0d0d14;
+      border-left: 1px solid #1a1a2e;
+      padding: 20px;
+      transform: translateX(100%);
+      transition: transform 0.3s;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .help-panel.visible {
+      transform: translateX(0);
+    }
+
+    .help-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .help-close {
+      cursor: pointer;
+      color: #666;
+      transition: color 0.2s;
+    }
+
+    .help-close:hover {
+      color: #fff;
+    }
+
+    .help-section {
+      margin-bottom: 20px;
+    }
+
+    .help-section h3 {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .help-cmd {
+      display: flex;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1a1a2e;
+    }
+
+    .help-cmd-name {
+      color: #00aaff;
+      min-width: 80px;
+    }
+
+    .help-cmd-desc {
+      color: #888;
+      font-size: 12px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0a0a0f;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444;
+    }
+
+    /* Loading animation */
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+
+    /* WiFi modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: #0d0d14;
+      border: 1px solid #1a1a2e;
+      border-radius: 8px;
+      padding: 24px;
+      min-width: 400px;
+      max-width: 500px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .modal-content {
+      margin-bottom: 20px;
+    }
+
+    .wifi-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .wifi-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid #1a1a2e;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .wifi-item:hover {
+      background: rgba(0, 255, 0, 0.1);
+      border-color: #00ff00;
+    }
+
+    .wifi-name {
+      color: #fff;
+    }
+
+    .wifi-signal {
+      color: #00ff00;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #111118;
+      border: 1px solid #1a1a2e;
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: #00ff00;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .modal-btn {
+      padding: 8px 20px;
+      border: 1px solid #1a1a2e;
+      border-radius: 4px;
+      background: none;
+      color: #888;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .modal-btn.primary {
+      background: rgba(0, 255, 0, 0.2);
+      border-color: #00ff00;
+      color: #00ff00;
+    }
+
+    .modal-btn.primary:hover {
+      background: rgba(0, 255, 0, 0.3);
+    }
+
+    .modal-btn.danger {
+      background: rgba(255, 68, 68, 0.2);
+      border-color: #ff4444;
+      color: #ff4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="recovery-container">
+    <!-- Header -->
+    <div class="recovery-header">
+      <div class="recovery-title">
+        <div class="recovery-logo">⚡</div>
+        <div class="recovery-info">
+          <h1>AIOS Recovery Mode</h1>
+          <span>v1.4.0 | Safe Mode Environment</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-label">System:</span>
+        <span class="status-value" id="status-system">OK</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Network:</span>
+        <span class="status-value" id="status-network">Checking...</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Storage:</span>
+        <span class="status-value" id="status-storage">--</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Memory:</span>
+        <span class="status-value" id="status-memory">--</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="recovery-main">
+      <!-- Sidebar -->
+      <div class="recovery-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-title">Quick Actions</div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('restart')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Restart
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('shutdown')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+              <line x1="12" y1="2" x2="12" y2="12"/>
+            </svg>
+            Shutdown
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('wifi')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+              <line x1="12" y1="20" x2="12.01" y2="20"/>
+            </svg>
+            WiFi
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">Diagnostics</div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('status')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            Status
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('logs')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            Logs
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">Recovery</div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('repair')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            Repair
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('backup')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            Backup
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('restore')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Restore
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('reset')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="15" y1="9" x2="9" y2="15"/>
+              <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+            Reset
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">Security</div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('passwd')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Password
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('clear-pin')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              <line x1="8" y1="15" x2="16" y2="15"/>
+            </svg>
+            Clear PIN
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">System</div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('db')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+            Database
+          </div>
+          <div class="sidebar-item" onclick="Recovery.runCommand('update')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <polyline points="19 12 12 19 5 12"/>
+            </svg>
+            Update
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminal Area -->
+      <div class="terminal-area">
+        <div class="terminal-output" id="terminal-output">
+          <!-- Output will be added here -->
+        </div>
+        <div class="terminal-input-container">
+          <span class="terminal-prompt">recovery $</span>
+          <input type="text" class="terminal-input" id="terminal-input"
+                 placeholder="Type a command or 'help' for available commands..."
+                 autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Panel -->
+    <div class="help-panel" id="help-panel">
+      <div class="help-title">
+        <span>Available Commands</span>
+        <span class="help-close" onclick="Recovery.toggleHelp()">✕</span>
+      </div>
+
+      <div class="help-section">
+        <h3>System</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">restart</span>
+          <span class="help-cmd-desc">Restart the system normally</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">shutdown</span>
+          <span class="help-cmd-desc">Power off the system</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">status</span>
+          <span class="help-cmd-desc">Show system status overview</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">logs</span>
+          <span class="help-cmd-desc">View system logs</span>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Network</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">wifi</span>
+          <span class="help-cmd-desc">Configure WiFi connection</span>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Recovery</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">repair</span>
+          <span class="help-cmd-desc">Attempt automatic system repair</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">backup</span>
+          <span class="help-cmd-desc">Backup user data</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">restore</span>
+          <span class="help-cmd-desc">Restore from backup</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">reset</span>
+          <span class="help-cmd-desc">Factory reset (WARNING: deletes all data)</span>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Security</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">passwd</span>
+          <span class="help-cmd-desc">Reset admin password</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">clear-pin</span>
+          <span class="help-cmd-desc">Clear lock screen PIN</span>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Database</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">db</span>
+          <span class="help-cmd-desc">Database management tools</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">update</span>
+          <span class="help-cmd-desc">Check for system updates</span>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Other</h3>
+        <div class="help-cmd">
+          <span class="help-cmd-name">help</span>
+          <span class="help-cmd-desc">Show this help panel</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">clear</span>
+          <span class="help-cmd-desc">Clear terminal output</span>
+        </div>
+        <div class="help-cmd">
+          <span class="help-cmd-name">exit</span>
+          <span class="help-cmd-desc">Exit recovery and boot normally</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WiFi Modal -->
+  <div class="modal-overlay" id="wifi-modal">
+    <div class="modal">
+      <div class="modal-title">WiFi Networks</div>
+      <div class="modal-content">
+        <div class="wifi-list" id="wifi-list">
+          <!-- WiFi networks will be listed here -->
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="Recovery.closeWifiModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal">
+      <div class="modal-title" id="confirm-title">Confirm Action</div>
+      <div class="modal-content">
+        <p id="confirm-message" style="color: #888; line-height: 1.6;"></p>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="Recovery.closeConfirmModal()">Cancel</button>
+        <button class="modal-btn danger" id="confirm-btn" onclick="Recovery.confirmAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Recovery = {
+      commandHistory: [],
+      historyIndex: -1,
+      pendingAction: null,
+
+      init() {
+        // Print welcome message
+        this.printWelcome();
+
+        // Check system status
+        this.checkSystemStatus();
+
+        // Setup input handler
+        const input = document.getElementById('terminal-input');
+        input.addEventListener('keydown', (e) => this.handleKeyDown(e));
+        input.focus();
+
+        // Click anywhere focuses input
+        document.addEventListener('click', () => input.focus());
+      },
+
+      printWelcome() {
+        const lines = [
+          { text: '═══════════════════════════════════════════════════════════════', class: 'header' },
+          { text: '                    AIOS Recovery Mode v1.4.0                   ', class: 'header' },
+          { text: '═══════════════════════════════════════════════════════════════', class: 'header' },
+          { text: '', class: '' },
+          { text: 'Recovery mode provides system maintenance and troubleshooting tools.', class: 'info' },
+          { text: 'Type "help" for available commands or use the sidebar for quick actions.', class: 'info' },
+          { text: '', class: '' },
+          { text: 'WARNING: Some operations may result in data loss. Proceed with caution.', class: 'warning' },
+          { text: '', class: '' }
+        ];
+
+        lines.forEach(line => this.printLine(line.text, line.class));
+      },
+
+      async checkSystemStatus() {
+        // Simulate system checks
+        document.getElementById('status-network').textContent = 'Connected';
+        document.getElementById('status-network').classList.remove('warning', 'error');
+
+        document.getElementById('status-storage').textContent = '45% used';
+
+        document.getElementById('status-memory').textContent = '2.1 GB free';
+      },
+
+      printLine(text, className = '') {
+        const output = document.getElementById('terminal-output');
+        const line = document.createElement('div');
+        line.className = 'terminal-line' + (className ? ' ' + className : '');
+        line.textContent = text;
+        output.appendChild(line);
+        output.scrollTop = output.scrollHeight;
+      },
+
+      handleKeyDown(e) {
+        const input = document.getElementById('terminal-input');
+
+        if (e.key === 'Enter') {
+          const command = input.value.trim();
+          if (command) {
+            this.commandHistory.push(command);
+            this.historyIndex = this.commandHistory.length;
+            this.printLine('recovery $ ' + command, 'prompt');
+            this.runCommand(command);
+          }
+          input.value = '';
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (this.historyIndex > 0) {
+            this.historyIndex--;
+            input.value = this.commandHistory[this.historyIndex];
+          }
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (this.historyIndex < this.commandHistory.length - 1) {
+            this.historyIndex++;
+            input.value = this.commandHistory[this.historyIndex];
+          } else {
+            this.historyIndex = this.commandHistory.length;
+            input.value = '';
+          }
+        }
+      },
+
+      runCommand(command) {
+        const cmd = command.toLowerCase().split(' ')[0];
+        const args = command.split(' ').slice(1);
+
+        switch (cmd) {
+          case 'help':
+            this.toggleHelp();
+            break;
+          case 'clear':
+            document.getElementById('terminal-output').innerHTML = '';
+            break;
+          case 'status':
+            this.showStatus();
+            break;
+          case 'logs':
+            this.showLogs();
+            break;
+          case 'restart':
+            this.confirmDialog('Restart System', 'Are you sure you want to restart the system?', () => {
+              this.printLine('Restarting system...', 'success');
+              setTimeout(() => window.location.href = '/splash', 2000);
+            });
+            break;
+          case 'shutdown':
+            this.confirmDialog('Shutdown System', 'Are you sure you want to shut down the system?', () => {
+              this.printLine('Shutting down...', 'success');
+              setTimeout(() => window.close(), 2000);
+            });
+            break;
+          case 'exit':
+            this.printLine('Exiting recovery mode...', 'success');
+            setTimeout(() => window.location.href = '/splash', 1500);
+            break;
+          case 'wifi':
+            this.showWifiModal();
+            break;
+          case 'repair':
+            this.runRepair();
+            break;
+          case 'backup':
+            this.runBackup();
+            break;
+          case 'restore':
+            this.runRestore();
+            break;
+          case 'reset':
+            this.confirmDialog('Factory Reset',
+              'WARNING: This will delete ALL data including user accounts, files, and settings. This action cannot be undone. Are you absolutely sure?',
+              () => this.runReset());
+            break;
+          case 'passwd':
+            this.resetPassword();
+            break;
+          case 'clear-pin':
+            this.clearPin();
+            break;
+          case 'db':
+            this.showDbTools();
+            break;
+          case 'update':
+            this.checkUpdate();
+            break;
+          default:
+            this.printLine(`Unknown command: ${cmd}. Type 'help' for available commands.`, 'error');
+        }
+      },
+
+      toggleHelp() {
+        const panel = document.getElementById('help-panel');
+        panel.classList.toggle('visible');
+      },
+
+      showStatus() {
+        const lines = [
+          { text: '', class: '' },
+          { text: '=== System Status ===', class: 'header' },
+          { text: '', class: '' },
+          { text: 'Operating System:  AIOS v1.4.0', class: 'success' },
+          { text: 'Kernel:            Node.js ' + 'v20.x', class: '' },
+          { text: 'Uptime:            ' + this.getUptime(), class: '' },
+          { text: '', class: '' },
+          { text: '=== Services ===', class: 'header' },
+          { text: '', class: '' },
+          { text: '● Server           Running (port 8080)', class: 'success' },
+          { text: '● PocketBase       Running (port 8090)', class: 'success' },
+          { text: '● WebSocket        Running (/ws/terminal)', class: 'success' },
+          { text: '', class: '' },
+          { text: '=== Storage ===', class: 'header' },
+          { text: '', class: '' },
+          { text: 'System:            12.4 GB / 50 GB (25%)', class: '' },
+          { text: 'User Data:         8.2 GB / 50 GB (16%)', class: '' },
+          { text: '', class: '' }
+        ];
+
+        lines.forEach(line => this.printLine(line.text, line.class));
+      },
+
+      showLogs() {
+        const logs = [
+          { text: '', class: '' },
+          { text: '=== Recent System Logs ===', class: 'header' },
+          { text: '', class: '' },
+          { text: '[' + new Date().toISOString() + '] INFO  Recovery mode started', class: 'info' },
+          { text: '[' + new Date(Date.now() - 60000).toISOString() + '] INFO  System health check passed', class: 'success' },
+          { text: '[' + new Date(Date.now() - 120000).toISOString() + '] INFO  Database connection established', class: 'success' },
+          { text: '[' + new Date(Date.now() - 180000).toISOString() + '] WARN  High memory usage detected', class: 'warning' },
+          { text: '[' + new Date(Date.now() - 240000).toISOString() + '] INFO  Services started successfully', class: 'success' },
+          { text: '', class: '' }
+        ];
+
+        logs.forEach(log => this.printLine(log.text, log.class));
+      },
+
+      getUptime() {
+        const hours = Math.floor(Math.random() * 24);
+        const minutes = Math.floor(Math.random() * 60);
+        return `${hours}h ${minutes}m`;
+      },
+
+      showWifiModal() {
+        const modal = document.getElementById('wifi-modal');
+        const list = document.getElementById('wifi-list');
+
+        // Simulate WiFi networks
+        const networks = [
+          { name: 'Home_Network_5G', signal: '████▁', secured: true },
+          { name: 'Guest_WiFi', signal: '███▁▁', secured: true },
+          { name: 'Neighbor_Network', signal: '██▁▁▁', secured: true },
+          { name: 'Open_Network', signal: '█▁▁▁▁', secured: false }
+        ];
+
+        list.innerHTML = networks.map(n => `
+          <div class="wifi-item" onclick="Recovery.connectWifi('${n.name}')">
+            <span class="wifi-name">${n.name} ${n.secured ? '🔒' : ''}</span>
+            <span class="wifi-signal">${n.signal}</span>
+          </div>
+        `).join('');
+
+        modal.classList.add('visible');
+      },
+
+      closeWifiModal() {
+        document.getElementById('wifi-modal').classList.remove('visible');
+      },
+
+      connectWifi(name) {
+        this.closeWifiModal();
+        this.printLine(`Connecting to ${name}...`, 'info');
+        setTimeout(() => {
+          this.printLine(`Successfully connected to ${name}`, 'success');
+          document.getElementById('status-network').textContent = 'Connected';
+        }, 2000);
+      },
+
+      confirmDialog(title, message, action) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        this.pendingAction = action;
+        document.getElementById('confirm-modal').classList.add('visible');
+      },
+
+      closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.remove('visible');
+        this.pendingAction = null;
+      },
+
+      confirmAction() {
+        if (this.pendingAction) {
+          this.pendingAction();
+        }
+        this.closeConfirmModal();
+      },
+
+      runRepair() {
+        const steps = [
+          'Checking filesystem integrity...',
+          'Verifying database...',
+          'Rebuilding indexes...',
+          'Clearing cache...',
+          'Verifying user permissions...',
+          'Repair complete!'
+        ];
+
+        this.printLine('', '');
+        this.printLine('Starting system repair...', 'info');
+
+        steps.forEach((step, i) => {
+          setTimeout(() => {
+            this.printLine('  ' + step, i === steps.length - 1 ? 'success' : '');
+          }, (i + 1) * 1000);
+        });
+      },
+
+      runBackup() {
+        this.printLine('', '');
+        this.printLine('Starting backup...', 'info');
+
+        setTimeout(() => this.printLine('  Backing up user data...', ''), 1000);
+        setTimeout(() => this.printLine('  Backing up settings...', ''), 2000);
+        setTimeout(() => this.printLine('  Backing up database...', ''), 3000);
+        setTimeout(() => this.printLine('  Compressing backup...', ''), 4000);
+        setTimeout(() => {
+          this.printLine('  Backup saved to: /backups/aios_backup_' + Date.now() + '.tar.gz', 'success');
+        }, 5000);
+      },
+
+      runRestore() {
+        this.printLine('', '');
+        this.printLine('Available backups:', 'info');
+        this.printLine('  1. aios_backup_2024_01_15.tar.gz (245 MB)', '');
+        this.printLine('  2. aios_backup_2024_01_10.tar.gz (232 MB)', '');
+        this.printLine('', '');
+        this.printLine('Use "restore <number>" to restore from a backup', 'info');
+      },
+
+      runReset() {
+        this.printLine('', '');
+        this.printLine('Performing factory reset...', 'warning');
+
+        setTimeout(() => this.printLine('  Stopping services...', ''), 1000);
+        setTimeout(() => this.printLine('  Clearing user data...', ''), 2000);
+        setTimeout(() => this.printLine('  Resetting database...', ''), 3000);
+        setTimeout(() => this.printLine('  Clearing settings...', ''), 4000);
+        setTimeout(() => {
+          this.printLine('  Factory reset complete. Rebooting...', 'success');
+          setTimeout(() => window.location.href = '/splash', 2000);
+        }, 5000);
+      },
+
+      resetPassword() {
+        this.printLine('', '');
+        this.printLine('Password Reset', 'header');
+        this.printLine('', '');
+        this.printLine('To reset the admin password, run:', 'info');
+        this.printLine('  passwd <new_password>', '');
+        this.printLine('', '');
+        this.printLine('Example: passwd MyNewPassword123', 'info');
+      },
+
+      clearPin() {
+        this.confirmDialog('Clear PIN', 'This will remove the lock screen PIN for all users. Continue?', () => {
+          this.printLine('Clearing lock screen PIN...', 'info');
+          setTimeout(() => {
+            this.printLine('PIN cleared successfully. Lock screen will no longer require a PIN.', 'success');
+          }, 1500);
+        });
+      },
+
+      showDbTools() {
+        this.printLine('', '');
+        this.printLine('Database Tools', 'header');
+        this.printLine('', '');
+        this.printLine('Available commands:', 'info');
+        this.printLine('  db status     - Show database status', '');
+        this.printLine('  db compact    - Compact database', '');
+        this.printLine('  db export     - Export database to JSON', '');
+        this.printLine('  db import     - Import database from JSON', '');
+        this.printLine('', '');
+      },
+
+      checkUpdate() {
+        this.printLine('', '');
+        this.printLine('Checking for updates...', 'info');
+
+        setTimeout(() => {
+          this.printLine('', '');
+          this.printLine('Current version: 1.4.0', '');
+          this.printLine('Latest version:  1.4.0', 'success');
+          this.printLine('', '');
+          this.printLine('Your system is up to date!', 'success');
+        }, 2000);
+      }
+    };
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      Recovery.init();
+    });
+  </script>
+</body>
+</html>

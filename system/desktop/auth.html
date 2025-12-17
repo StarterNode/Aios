@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/auth.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+</head>
+<body>
+  <!-- Spiritual Tech Background -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="bg-gradient"></div>
+  <div class="grid-overlay"></div>
+  <canvas class="bg-canvas" id="particleCanvas" data-particle-count="50" data-connections="true"></canvas>
+
+  <!-- Draggable titlebar area -->
+  <div class="titlebar-drag"></div>
+
+  <!-- Window Controls -->
+  <div class="window-controls">
+    <button class="window-btn minimize" onclick="window.aios?.window.minimize()">
+      <svg viewBox="0 0 12 12">
+        <line x1="1" y1="6" x2="11" y2="6"/>
+      </svg>
+    </button>
+    <button class="window-btn maximize" onclick="window.aios?.window.maximize()">
+      <svg viewBox="0 0 12 12">
+        <rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/>
+      </svg>
+    </button>
+    <button class="window-btn close" onclick="window.aios?.window.close()">
+      <svg viewBox="0 0 12 12">
+        <line x1="2" y1="2" x2="10" y2="10"/>
+        <line x1="10" y1="2" x2="2" y2="10"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="auth-container">
+    <!-- Logo Header -->
+    <div class="auth-header">
+      <img src="/assets/StarterNode Logo.png" alt="StarterNode" class="logo-img">
+    </div>
+
+    <!-- Auth Card -->
+    <div class="auth-card">
+
+      <!-- ============================================ -->
+      <!-- ADMIN SETUP FLOW (First Boot - 3 Steps) -->
+      <!-- ============================================ -->
+
+      <!-- Admin Step 1: Name -->
+      <div class="auth-step" data-step="admin-1">
+        <h2 class="step-title">Welcome to AIOS</h2>
+        <p class="step-subtitle">Let's set up your system</p>
+
+        <div class="form-group">
+          <input
+            type="text"
+            id="adminFullName"
+            placeholder="Your Name"
+            autocomplete="name"
+            autofocus
+          >
+        </div>
+
+        <div class="form-group">
+          <input
+            type="text"
+            id="adminPreferredName"
+            placeholder="What should we call you?"
+            autocomplete="given-name"
+          >
+          <span class="input-hint">This will also be your drive name</span>
+        </div>
+
+        <button class="btn btn-primary" id="adminStep1Next">Continue</button>
+      </div>
+
+      <!-- Admin Step 2: Email -->
+      <div class="auth-step" data-step="admin-2">
+        <h2 class="step-title">Add your email</h2>
+        <p class="step-subtitle">For account recovery</p>
+
+        <div class="form-group">
+          <input
+            type="email"
+            id="adminEmail"
+            placeholder="Email"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" id="adminStep2Back">Back</button>
+          <button class="btn btn-primary" id="adminStep2Next">Continue</button>
+        </div>
+      </div>
+
+      <!-- Admin Step 3: Password -->
+      <div class="auth-step" data-step="admin-3">
+        <h2 class="step-title">Create a password</h2>
+        <p class="step-subtitle">Secure your system</p>
+
+        <div class="form-group">
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle" data-target="adminPassword">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="adminPasswordConfirm"
+              placeholder="Confirm Password"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle" data-target="adminPasswordConfirm">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <span class="input-hint">Minimum 8 characters</span>
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" id="adminStep3Back">Back</button>
+          <button class="btn btn-primary" id="adminCreateAccount">
+            <span class="btn-text">Set Up AIOS</span>
+            <span class="btn-loader"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- TENANT FLOW (Non-first boot - 4 Steps) -->
+      <!-- ============================================ -->
+
+      <!-- Step 1: Name -->
+      <div class="auth-step" data-step="1">
+        <h2 class="step-title">What's your name?</h2>
+
+        <div class="form-group">
+          <input
+            type="text"
+            id="fullName"
+            placeholder="Full Name"
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="form-group">
+          <input
+            type="text"
+            id="preferredName"
+            placeholder="What should we call you?"
+            autocomplete="given-name"
+          >
+          <span class="input-hint">We'll use your first name by default</span>
+        </div>
+
+        <button class="btn btn-primary" id="step1Next">Continue</button>
+
+        <p class="auth-switch">
+          Already have an account? <a href="#" id="showLogin">Sign in</a>
+        </p>
+      </div>
+
+      <!-- Step 2: Phone Verification -->
+      <div class="auth-step" data-step="2">
+        <h2 class="step-title">Verify your phone</h2>
+        <p class="step-subtitle">We'll text you a code to secure your account</p>
+
+        <!-- Phone Input Section -->
+        <div id="phoneSection">
+          <div class="form-group">
+            <input
+              type="tel"
+              id="phone"
+              placeholder="Phone Number"
+              autocomplete="tel"
+            >
+            <span class="input-hint">We'll send a 6-digit verification code</span>
+          </div>
+
+          <div class="button-row">
+            <button class="btn btn-secondary" id="step2Back">Back</button>
+            <button class="btn btn-primary" id="sendCodeBtn">
+              <span class="btn-text">Send Code</span>
+              <span class="btn-loader"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Code Verification Section (hidden initially) -->
+        <div id="codeSection" style="display: none;">
+          <div class="form-group">
+            <input
+              type="text"
+              id="verificationCode"
+              placeholder="Enter 6-digit code"
+              maxlength="6"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="one-time-code"
+            >
+            <span class="input-hint" id="codeHint">Check your phone for the code</span>
+          </div>
+
+          <div class="button-row">
+            <button class="btn btn-secondary" id="changePhoneBtn">Change</button>
+            <button class="btn btn-primary" id="verifyCodeBtn">
+              <span class="btn-text">Verify</span>
+              <span class="btn-loader"></span>
+            </button>
+          </div>
+
+          <p class="resend-link">
+            Didn't receive it? <a href="#" id="resendCodeBtn">Resend code</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 3: Email -->
+      <div class="auth-step" data-step="3">
+        <h2 class="step-title">Add your email</h2>
+        <p class="step-subtitle">For account recovery and notifications</p>
+
+        <div class="form-group">
+          <input
+            type="email"
+            id="email"
+            placeholder="Email"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" id="step3Back">Back</button>
+          <button class="btn btn-primary" id="step3Next">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Password -->
+      <div class="auth-step" data-step="4">
+        <h2 class="step-title">Create a password</h2>
+
+        <div class="form-group">
+          <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <div class="form-group">
+          <input
+            type="password"
+            id="passwordConfirm"
+            placeholder="Confirm Password"
+            autocomplete="new-password"
+          >
+          <span class="input-hint">Minimum 8 characters</span>
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" id="step4Back">Back</button>
+          <button class="btn btn-primary" id="createAccount">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-loader"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- LOGIN FORM -->
+      <!-- ============================================ -->
+
+      <div class="auth-step" data-step="login">
+        <h2 class="step-title">Welcome back</h2>
+
+        <div class="form-group">
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="Email"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Password"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button class="btn btn-primary" id="loginBtn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader"></span>
+        </button>
+
+        <p class="auth-switch">
+          Don't have an account? <a href="#" id="showRegister">Sign up</a>
+        </p>
+      </div>
+
+      <!-- Error Message -->
+      <div class="global-error" id="globalError"></div>
+    </div>
+
+    <!-- Progress Dots (Admin: 3, Tenant: 4) -->
+    <div class="progress-dots" id="progressDots">
+      <span class="dot active" data-step="1"></span>
+      <span class="dot" data-step="2"></span>
+      <span class="dot" data-step="3"></span>
+      <span class="dot tenant-only" data-step="4"></span>
+    </div>
+  </div>
+
+  <!-- Auth Modules (loaded in order) -->
+  <script src="/desktop/auth/state.js"></script>
+  <script src="/desktop/auth/navigation.js"></script>
+  <script src="/desktop/auth/helpers.js"></script>
+  <script src="/desktop/auth/admin-flow.js"></script>
+  <script src="/desktop/auth/tenant-flow.js"></script>
+  <script src="/desktop/auth/login.js"></script>
+  <script src="/desktop/auth/index.js"></script>
+  <script src="/desktop/particles.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+/* ============================================
+   AIOS Apps - Shared App Styles
+   ============================================ */
+
+/* Files App */
+.files-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-base);
+}
+
+.files-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+/* Files Toolbar */
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.files-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.files-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.files-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.files-path-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.files-path-segment {
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.files-path-segment:hover {
+  color: var(--primary-500);
+}
+
+.files-path-sep {
+  color: var(--text-muted);
+}
+
+/* Files Main Content */
+.files-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Files Sidebar */
+.files-sidebar {
+  width: 180px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.files-sidebar-section {
+  margin-bottom: var(--space-4);
+}
+
+.files-sidebar-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-2);
+}
+
+.files-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.files-sidebar-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.files-sidebar-item.active {
+  background: var(--primary-500);
+  color: white;
+}
+
+/* Files Content Grid */
+.files-content {
+  flex: 1;
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--space-3);
+}
+
+.files-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.files-item:hover {
+  background: var(--bg-hover);
+}
+
+.files-item.selected {
+  background: var(--primary-500);
+  color: white;
+}
+
+.files-item-icon {
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.files-item.selected .files-item-icon {
+  color: white;
+}
+
+.files-item-name {
+  font-size: 12px;
+  text-align: center;
+  word-break: break-word;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+/* Files Empty State */
+.files-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+/* Files Status Bar */
+.files-statusbar {
+  display: flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   Terminal App (for future use)
+   ============================================ */
+
+.terminal-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-base);
+}

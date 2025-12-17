@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains secrets)
+.env
+.env.local
+.env.*.local
+
+# PocketBase data (database files, should not be committed)
+pocketbase/pb_data/
+
+# PocketBase binary (users should download separately)
+pocketbase/pocketbase
+
+# Runtime data (browser profiles, cache, etc.)
+runtime/
+
+# User data directory (personal files)
+aios/
+
+# Claude Code local settings
+.claude/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+
+# Editor directories and files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs (if any)
+dist/
+build/
+out/
+
+# Optional: Electron packaged apps
+release/

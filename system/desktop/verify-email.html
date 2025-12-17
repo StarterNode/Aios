@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AIOS - Verify Email</title>
+  <link rel="stylesheet" href="/desktop/tokens.css">
+  <link rel="stylesheet" href="/desktop/auth.css">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <style>
+    .verify-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verify-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: white;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .verify-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .email-display {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .check-status {
+      text-align: center;
+      padding: 16px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .status-checking {
+      color: var(--text-secondary);
+    }
+
+    .status-verified {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-emphasis);
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skip-link {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .skip-link a {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .skip-link a:hover {
+      color: var(--text-secondary);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <!-- Logo Header -->
+    <div class="auth-header">
+      <h1 class="logo-text">AIOS</h1>
+      <p class="logo-tagline">by StarterNode</p>
+    </div>
+
+    <!-- Verify Card -->
+    <div class="auth-card">
+      <div class="verify-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+
+      <h2 class="form-title">Check Your Email</h2>
+      <p class="verify-subtitle">
+        We sent a verification link to<br>
+        <span class="email-display" id="emailDisplay">your email</span>
+      </p>
+
+      <!-- Status Check -->
+      <div class="check-status" id="statusBox">
+        <span class="status-checking" id="statusText">Checking verification status...</span>
+      </div>
+
+      <!-- Error -->
+      <div class="global-error" id="verifyError"></div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button type="button" class="btn btn-primary" id="checkBtn">
+          <span class="btn-text">I've Verified My Email</span>
+          <span class="btn-loader"></span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="resendBtn">
+          Resend Verification Email
+        </button>
+      </div>
+
+      <!-- Skip for now -->
+      <div class="skip-link">
+        <a href="#" id="skipLink">Skip for now</a>
+      </div>
+    </div>
+
+    <!-- Version -->
+    <div class="auth-footer">
+      <span class="version">v1.0</span>
+    </div>
+  </div>
+
+  <script>
+    // Check if we're in Electron
+    const isElectron = window.aios !== undefined;
+
+    // Get URL params
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get('userId');
+    const email = params.get('email');
+
+    // Display email
+    const emailDisplay = document.getElementById('emailDisplay');
+    if (email) {
+      emailDisplay.textContent = decodeURIComponent(email);
+    }
+
+    const checkBtn = document.getElementById('checkBtn');
+    const resendBtn = document.getElementById('resendBtn');
+    const skipLink = document.getElementById('skipLink');
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const verifyError = document.getElementById('verifyError');
+
+    // Check verification status
+    async function checkStatus() {
+      try {
+        const response = await fetch(`/api/auth/verify/check-email/${userId}`);
+        const data = await response.json();
+
+        if (data.verified) {
+          statusText.textContent = 'Email verified!';
+          statusText.className = 'status-verified';
+
+          // Go to desktop
+          setTimeout(async () => {
+            if (isElectron) {
+              // Update session
+              const session = await window.aios.auth.getSession();
+              await window.aios.auth.setSession({
+                ...session,
+                isVerified: true
+              });
+              await window.aios.auth.goToDesktop();
+            } else {
+              window.location.href = '/desktop';
+            }
+          }, 1000);
+
+          return true;
+        }
+
+        return false;
+      } catch (error) {
+        console.error('Status check error:', error);
+        return false;
+      }
+    }
+
+    // Initial check
+    checkStatus();
+
+    // Poll for verification (every 5 seconds)
+    let pollInterval = setInterval(async () => {
+      const verified = await checkStatus();
+      if (verified) {
+        clearInterval(pollInterval);
+      }
+    }, 5000);
+
+    // Manual check button
+    checkBtn.addEventListener('click', async () => {
+      checkBtn.classList.add('loading');
+      checkBtn.disabled = true;
+      verifyError.textContent = '';
+
+      const verified = await checkStatus();
+
+      if (!verified) {
+        verifyError.textContent = 'Email not verified yet. Please click the link in your email.';
+        statusText.textContent = 'Not yet verified';
+        statusText.className = 'status-checking';
+      }
+
+      checkBtn.classList.remove('loading');
+      checkBtn.disabled = false;
+    });
+
+    // Resend email
+    resendBtn.addEventListener('click', async () => {
+      resendBtn.disabled = true;
+      resendBtn.textContent = 'Sending...';
+      verifyError.textContent = '';
+
+      try {
+        const response = await fetch('/api/auth/verify/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: decodeURIComponent(email) })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to send email');
+        }
+
+        resendBtn.textContent = 'Email Sent!';
+        setTimeout(() => {
+          resendBtn.textContent = 'Resend Verification Email';
+          resendBtn.disabled = false;
+        }, 3000);
+
+      } catch (error) {
+        console.error('Resend error:', error);
+        verifyError.textContent = error.message;
+        resendBtn.textContent = 'Resend Verification Email';
+        resendBtn.disabled = false;
+      }
+    });
+
+    // Skip for now (allow access but remind later)
+    skipLink.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      if (isElectron) {
+        // Store partial verification
+        const session = await window.aios.auth.getSession();
+        await window.aios.auth.setSession({
+          ...session,
+          isVerified: false // Will need to verify later
+        });
+        await window.aios.auth.goToDesktop();
+      } else {
+        window.location.href = '/desktop';
+      }
+    });
+
+    // Cleanup on unload
+    window.addEventListener('beforeunload', () => {
+      clearInterval(pollInterval);
+    });
+  </script>
+</body>
+</html>

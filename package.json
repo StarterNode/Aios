@@ -1,0 +1,39 @@
+{
+  "name": "aios",
+  "version": "1.0.0",
+  "description": "AIOS - Agentic Operating System by StarterNode",
+  "main": "system/electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:web": "node system/server/os.js",
+    "dev": "electron . --dev",
+    "server": "node system/server/os.js",
+    "bare": "node system/server/os.js",
+    "recovery": "node system/recovery/boot.js"
+  },
+  "keywords": [
+    "agentic",
+    "ai",
+    "os",
+    "agents",
+    "starternode",
+    "aos"
+  ],
+  "author": "StarterNode LLC",
+  "license": "PROPRIETARY",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "electron-store": "^11.0.2",
+    "express": "^4.18.2",
+    "node-pty": "^1.0.0",
+    "pocketbase": "^0.26.5",
+    "twilio": "^5.10.7",
+    "ws": "^8.18.3",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7"
+  }
+}
